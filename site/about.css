@@ -246,7 +246,7 @@
 }
 
 .about-page .chapter-service { background: var(--paper-deep); }
-.about-page :is(.chapter-service, .chapter-summit, .chapter-honors)::before { content: none; }
+.about-page :is(.chapter-service, .chapter-summit, .honors-award, .chapter-honors)::before { content: none; }
 .service-story {
   display: grid;
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
@@ -312,14 +312,16 @@
 .service-select[hidden], .service-controls[hidden] { display: none; }
 
 .service-gallery[data-enhanced] {
-  container-type: inline-size;
-  --service-photo-width: 74cqw;
+  --service-photo-width: 74%;
   --service-photo-ratio: 1.12;
   --service-card-shift: 23.5%;
   --service-card-scale: .88;
-  --service-caption-gap: 4.45rem;
+  --service-control-gap: .62rem;
+  --service-control-size: 44px;
+  --service-caption-gap: 1.08rem;
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .service-gallery[data-enhanced] .service-projects {
@@ -328,16 +330,20 @@
   display: grid;
   grid-area: 1 / 1;
   grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
   touch-action: pan-y pinch-zoom;
 }
-.service-gallery[data-enhanced] .service-projects::before {
+/* Use the same photo dimensions to lay out both the controls and captions. */
+.service-gallery[data-enhanced] :is(.service-projects, .service-controls)::before {
   content: "";
-  grid-area: 1 / 1;
   justify-self: center;
   width: var(--service-photo-width);
   aspect-ratio: var(--service-photo-ratio);
-  margin-bottom: var(--service-caption-gap);
   pointer-events: none;
+}
+.service-gallery[data-enhanced] .service-projects::before {
+  grid-area: 1 / 1;
+  margin-bottom: calc(var(--service-control-gap) + var(--service-control-size) + var(--service-caption-gap));
 }
 .service-gallery[data-enhanced] .service-project {
   grid-area: 2 / 1;
@@ -352,7 +358,6 @@
   z-index: 1;
   width: var(--service-photo-width);
   aspect-ratio: var(--service-photo-ratio);
-  padding: clamp(2px, .32vw, 4px);
   overflow: hidden;
   border-radius: 3px;
   background: var(--paper);
@@ -360,7 +365,10 @@
   transform: translate3d(-50%, 0, 0);
 }
 .service-gallery[data-enhanced] .service-frame img {
+  position: absolute;
+  inset: 0;
   height: 100%;
+  padding: clamp(2px, .32vw, 4px);
   filter: brightness(.87) saturate(.91);
 }
 .service-gallery[data-enhanced] [data-service-position="previous"] .service-frame {
@@ -414,26 +422,34 @@
   }
 }
 .service-controls {
-  position: absolute;
-  top: calc(var(--service-photo-width) / var(--service-photo-ratio) + .62rem);
-  left: 50%;
-  transform: translateX(-50%);
+  grid-area: 1 / 1;
+  align-self: start;
   z-index: 3;
-  display: flex;
-  gap: .45rem;
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  column-gap: .45rem;
+  pointer-events: none;
+}
+.service-controls::before {
+  grid-area: 1 / 1 / 2 / -1;
+  margin-bottom: var(--service-control-gap);
 }
 .service-arrow {
+  grid-row: 2;
+  grid-column: 3;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--service-control-size);
+  height: var(--service-control-size);
   background: transparent;
   color: var(--purple);
   border: 1px solid #c1b29b;
   border-radius: 50%;
   cursor: pointer;
+  pointer-events: auto;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
+.service-arrow-previous { grid-column: 2; }
 .service-arrow::before {
   content: "";
   width: .49rem;
@@ -486,11 +502,27 @@
 .summit-program dt { font: 400 clamp(1.46rem, 2.15vw, 1.9rem)/1.12 var(--font-display); }
 .summit-program dd { margin: 0; color: #ddd4e6; font-size: .92rem; line-height: 1.45; }
 
+.about-page .honors-award {
+  padding-block: clamp(3.25rem, 6.2vw, 5.9rem);
+  background: var(--paper-deep);
+  text-align: center;
+}
+.about-page .honors-award .section-heading {
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  line-height: .98;
+  letter-spacing: -.025em;
+}
+.honors-award h2 em { color: var(--purple); font-weight: 400; }
+.about-page .honors-award p {
+  max-width: 47ch;
+  margin: 1.05rem auto .45rem;
+  font-size: clamp(1.02rem, 1.7vw, 1.28rem);
+  line-height: 1.58;
+}
 .honors-requirements {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  margin-block-end: .7rem;
   font-size: .91rem;
 }
 .honors-heading {
@@ -502,8 +534,7 @@
   margin-block-end: clamp(1.55rem, 3.2vw, 3.15rem);
 }
 .about-page .honors-heading .section-heading { font-size: clamp(3rem, 5.7vw, 5.65rem); }
-.honors-heading h2 em { color: var(--purple); font-weight: 400; }
-.about-page .honors-heading p { max-width: 45ch; margin: 0; line-height: 1.55; }
+.about-page .honors-heading p { margin: 0; }
 .honors-heading strong { color: var(--purple); }
 .honors-feature[data-enhanced] {
   display: grid;
@@ -889,7 +920,7 @@
 @media (max-width: 540px) {
   .chapter-roster { grid-template-columns: minmax(0, 1fr); }
   .service-gallery[data-enhanced] {
-    --service-photo-width: 70cqw;
+    --service-photo-width: 70%;
     --service-card-shift: 27%;
   }
   .honor-story {

@@ -246,7 +246,7 @@
 }
 
 .about-page .chapter-service { background: var(--paper-deep); }
-.about-page :is(.chapter-service, .chapter-summit, .honors-award, .chapter-honors)::before { content: none; }
+.about-page :is(.chapter-service, .chapter-summit, .chapter-honors)::before { content: none; }
 .service-story {
   display: grid;
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
@@ -486,27 +486,11 @@
 .summit-program dt { font: 400 clamp(1.46rem, 2.15vw, 1.9rem)/1.12 var(--font-display); }
 .summit-program dd { margin: 0; color: #ddd4e6; font-size: .92rem; line-height: 1.45; }
 
-.about-page .honors-award {
-  padding-block: clamp(3.25rem, 6.2vw, 5.9rem);
-  background: var(--paper-deep);
-  text-align: center;
-}
-.about-page .honors-award .section-heading {
-  font-size: clamp(3.5rem, 9vw, 8rem);
-  line-height: .98;
-  letter-spacing: -.025em;
-}
-.honors-award h2 em { color: var(--purple); font-weight: 400; }
-.about-page .honors-award p {
-  max-width: 47ch;
-  margin: 1.05rem auto .45rem;
-  font-size: clamp(1.02rem, 1.7vw, 1.28rem);
-  line-height: 1.58;
-}
 .honors-requirements {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+  margin-block-end: .7rem;
   font-size: .91rem;
 }
 .honors-heading {
@@ -518,7 +502,8 @@
   margin-block-end: clamp(1.55rem, 3.2vw, 3.15rem);
 }
 .about-page .honors-heading .section-heading { font-size: clamp(3rem, 5.7vw, 5.65rem); }
-.about-page .honors-heading p { margin: 0; }
+.honors-heading h2 em { color: var(--purple); font-weight: 400; }
+.about-page .honors-heading p { max-width: 45ch; margin: 0; line-height: 1.55; }
 .honors-heading strong { color: var(--purple); }
 .honors-feature[data-enhanced] {
   display: grid;

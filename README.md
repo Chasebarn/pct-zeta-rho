@@ -32,6 +32,17 @@ Open [the local site](http://127.0.0.1:8770/). Restart after editing the source 
 
 The build writes the public pages to `dist/`. It regenerates `v2/index.html` and `v2/site-frame.css` as intermediate files. Edit the sources in the table. The original repository also contains older GitHub Pages files at the root and a separate Pages publishing workflow. Those files have no role in the Vercel build.
 
+## Checking Rush copy
+
+| Topic | What the chapter has published |
+| --- | --- |
+| Participation | The [recruitment overview](https://sites.google.com/view/pct-zeta-rho/rush) describes six events, all class years and no previous experience. The chapter specified undergraduate students for this site. |
+| Applications | The [Rush FAQ](https://sites.google.com/view/pctusf/rush/faq) covers eligible majors and minors, social Greek life, the invitation-only application and the meaning of a bid. Leave the interest form for event updates. |
+| Attire and conflicts | [Rush tips](https://sites.google.com/view/pctusf/rush/tips) gives both dress codes and asks students to report conflicts. Confirm dates and event-specific attire against the [newest schedule](https://sites.google.com/view/pctusf/rush/overview) before posting. |
+| Examples | [Chapter programs](https://sites.google.com/view/pctusf/about_1/zeta-rho-chapter), [service results](https://sites.google.com/view/pct-zeta-rho/philanthropy), [chapter awards](https://sites.google.com/view/pctusf/about_1/chapter-awards) and the [chapter’s 2025 Fall Summit post](https://www.linkedin.com/company/usfphichitheta/) support the examples. The fundraising total covers the whole chapter. |
+
+The chapter’s LinkedIn profile mentions a 3.0 GPA. The Rush FAQ does not specify when it applies. Check with recruitment before listing a cutoff, fees or mandatory attendance.
+
 ## Each semester
 
 1. Have recruitment check eligibility, the contact email and the six-event description. Publish dates only when approved.

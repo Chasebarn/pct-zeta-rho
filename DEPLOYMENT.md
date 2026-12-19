@@ -1,38 +1,41 @@
-# Vercel and Neon
+# Chapter website handoff
 
-The site builds from the original V2 homepage plus the page fragments in
-site/pages. Shared styling and interactions are in site/site.css and
-site/site.js.
+## What moves
 
-    npm install
-    npm run check
-    npm test
-    npm run dev
+| Service | Responsibility | After handoff |
+| --- | --- | --- |
+| GitHub | Source and release history | Chapter organization with two officers as owners |
+| Vercel | Live pages, signup API and deployment settings | Chapter-controlled project with a designated maintainer |
+| Neon | Recruitment contact records | Chapter-controlled organization with limited access |
+| Registrar | Domain, renewal and DNS | Officer responsible for renewals and recovery |
+| Recruitment inbox | Sending schedules and responding to corrections | VP of Recruitment and a named backup |
 
-The local preview runs at http://127.0.0.1:8770.
+Give each officer their own account. Record the office responsible for recovery and renewal in the chapter’s private records. Keep personal passwords, keys and student lists out of the repository.
 
-Vercel uses vercel.json, builds dist, and deploys the Node endpoints in
-api. Configure these runtime values in the Vercel project.
+## Moving the existing site
 
-- DATABASE_URL from the owned Neon project.
-- RATE_LIMIT_SECRET, a server-only random value.
-- RUSH_SEASON, the recruitment cycle identifier.
-- SITE_URL, the public origin used for canonical links and the sitemap.
+1. Use the clean source package to initialize a chapter-owned GitHub repository. Retain attribution for the original contributors. Keep the old site available until the new address works. [GitHub’s transfer rules](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository) explain what happens to a repository and its Pages site when ownership changes.
+2. Agree on the authorized recipients for production data before moving hosting. The Vercel settings include access to Neon. Verify the destination account and send any claim links privately. [Vercel’s transfer guide](https://vercel.com/docs/projects/transferring-projects) covers both the dashboard transfer for members of the destination team and the cross-account claim process. The project must end up in the chapter’s workspace. Check the target plan and billing first. [Vercel Hobby](https://vercel.com/docs/accounts) has one team member.
+3. In Neon, check the project’s organization type and integrations. For a direct Neon project, use Settings → General → Transfer project. Choose the chapter organization or create a private claim link for its authorized administrator. Check plan limits and handle integrations per [Neon’s transfer guide](https://neon.com/docs/manage/orgs-project-transfer). Stop if the organization is Vercel-managed and follow the [managed integration guide](https://neon.com/docs/guides/vercel-managed-integration) instead.
+4. Check the four production settings below. The new owner should create replacement database credentials and a fresh rate-limit secret. Update Vercel, redeploy, check the form and only then revoke superseded credentials and remove outgoing access. Verify team memberships, project collaborators and local copies. Never put old production settings in a preview.
+5. Connect the chapter repository under Vercel → Project Settings → Git. Select the branch containing this version. Review a preview before enabling production changes. The current project was deployed manually, so a GitHub push by itself does not publish until connected.
+6. Add the verified domain and its www variant under Vercel Domains. Use the [records Vercel shows](https://vercel.com/docs/domains/set-up-custom-domain). Save the old records first. Preserve mail and verification records. Choose one preferred address and redirect the other. Set SITE_URL, redeploy, test both addresses with HTTPS, then change social profiles, QR codes and old form links. Keep a record of the prior working deployment and DNS settings until cutover is confirmed.
 
-Keep local values in ignored .env.local. To initialize an empty Neon
-database or safely retry the existing migration, run npm run db:migrate.
+## Production settings
 
-GET /api/health returns 200 with ready true only when the real signup table
-is reachable. The form exposes no listing of applicants. It deduplicates
-lowercase email plus recruitment cycle, retains recorded consent, and allows
-120 requests per ten-minute connection window to accommodate shared campus Wi-Fi.
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Server-only Neon connection to the chapter database |
+| `RATE_LIMIT_SECRET` | Server-only random value for request limits |
+| `RUSH_SEASON` | Recruitment cycle such as `spring-2027` |
+| `SITE_URL` | Public origin, including https, for sharing, canonical URLs and sitemap |
 
-Production is [pct-zeta-rho.vercel.app](https://pct-zeta-rho.vercel.app).
-The Vercel project is racing-piano-j8yzm5u. Its production settings point
-to the owner's Neon project pct-zeta-rho. The connection was rotated when
-the database was claimed. Keep the credentials in the provider settings.
+If setting up from scratch, use a separate empty database. Put test values in ignored `.env.local` and run `npm run db:migrate`. A transfer of an existing working database needs no new tables. Keep test data separate from real signups.
 
-Publish from the pct/vercel-neon-site branch and the linked Vercel project
-using an authenticated CLI with `vercel deploy --prod`. GitHub Pages uses
-the repository’s separate main branch. After a production release check
-/api/health and submit a synthetic interest entry to verify the save.
+## Signups and email
+
+The form sends a request to `/api/interest`. Authorized recruitment staff can find the list in Neon Console → project → production branch → Tables → public → interest_signups. Filter by season and use only the necessary contact fields. Students consent to recruitment updates. Handle removal requests before sending. No automatic mailing or forwarding to an owner’s personal email is configured.
+
+## Release and recovery
+
+Run `npm ci`, `npm run check` and `npm test`. For a manual release, confirm the linked team and project in the Vercel CLI, then use `vercel deploy` for preview or `vercel deploy --prod` to publish. Use a separate test database in preview before testing a real save. Submit one synthetic email twice and verify one row for the test season. Production `/api/health` should return `{"ready":true}` and checks only that the table is reachable. Check the site on a phone and desktop. If a release fails, restore the previous working deployment and verify its configured database access before redirecting traffic.

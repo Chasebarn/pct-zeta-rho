@@ -2,7 +2,7 @@
 """Build the original homepage and the shared static pages for Vercel."""
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
+import json
 import os
 import re
 import shutil
@@ -16,31 +16,33 @@ if OUTPUT.exists():
     shutil.rmtree(OUTPUT)
 OUTPUT.mkdir()
 
-for directory in ("assets", "css"):
-    shutil.copytree(ROOT / directory, OUTPUT / directory)
+# Only ship the active site's media, not old campaigns or calendars.
+for directory in ("chapter", "fonts", "honorees", "leadership", "logos"):
+    shutil.copytree(ROOT / "assets" / directory, OUTPUT / "assets" / directory,
+                    ignore=shutil.ignore_patterns("*.json", ".DS_Store"))
+for asset in ("stat-counter.js", "crest.png", "pct-tab.png"):
+    shutil.copy2(ROOT / "assets" / asset, OUTPUT / "assets" / asset)
+(OUTPUT / "css").mkdir()
+shutil.copy2(ROOT / "css/styles.css", OUTPUT / "css/styles.css")
 for icon in ("favicon.ico", "apple-touch-icon.png"):
     shutil.copy2(ROOT / "assets" / icon, OUTPUT / icon)
 (OUTPUT / "v2").mkdir()
 shutil.copy2(ROOT / "v2/tokens.css", OUTPUT / "v2/tokens.css")
-shutil.copy2(ROOT / "v2/site-frame.css", OUTPUT / "v2/site-frame.css")
+shutil.copy2(ROOT / "v2/parts/00-header.css", OUTPUT / "v2/site-frame.css")
 shutil.copy2(ROOT / "site/site.css", OUTPUT / "site.css")
-for module in ("site", "about", "about-history"):
+for module in ("site", "about", "about-history", "rush"):
     shutil.copy2(ROOT / f"site/{module}.js", OUTPUT / f"{module}.js")
 for page in ("about", "rush"):
     shutil.copy2(ROOT / f"site/{page}.css", OUTPUT / f"{page}.css")
 original = (ROOT / "v2/index.html").read_text()
-home_style = re.search(r"<style>(.*?)</style>", original, re.S)[1]
+home_style = re.search(r"<style>(.*?)</style>", original, re.S)[1].partition("/* ===== 99-footer ===== */")[0].rstrip()
 home_main = re.search(r'<main id="main">(.*?)</main>', original, re.S)[1]
 home_js = re.search(r"<script>(.*?)</script>", original, re.S)[1]
-footer = re.search(r'(<footer\b.*?</footer>)', original, re.S)[1]
-for original_link, public_link in {
-    "index.html": "/", "index.html#life": "/#life", "index.html#national": "/about",
-    "index.html#placements": "/#placements",
-    "rush.html": "/rush", "../portal.html": "/about#contact",
-    "privacy.html": "/privacy",
-}.items():
-    footer = footer.replace(f'href="{original_link}"', f'href="{public_link}"')
-footer = footer.replace("../assets/", "/assets/")
+footer = (ROOT / "site/footer.html").read_text()
+email = json.loads((ROOT / "site/chapter.json").read_text())["recruitment_email"]
+if not re.fullmatch(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}", email):
+    raise ValueError("Invalid recruitment email in site/chapter.json")
+
 
 titles = {
     "home": ("Phi Chi Theta at USF · Zeta Rho", "Zeta Rho is USF’s professional business fraternity. Explore the chapter, member outcomes, and the Rush process."),
@@ -76,8 +78,9 @@ def header(active):
 
 def render(key, body, scripts=""):
     title, description = titles[key]
+    body = body.replace("{{recruitment_email}}", escape(email, quote=True))
     path = routes.get(key, "/" + key)
-    origin = os.environ.get("SITE_URL", "").rstrip("/") or "https://pct-zeta-rho.vercel.app"
+    origin = os.environ.get("SITE_URL", "").strip().rstrip("/") or "https://pct-zeta-rho.vercel.app"
     canonical = f'<link rel="canonical" href="{escape(origin + path, quote=True)}">' if origin else ""
     if origin:
         public_url = escape(origin + path, quote=True)
@@ -94,17 +97,6 @@ def render(key, body, scripts=""):
     section_styles = f"<style>{home_style}</style>" if key == "home" else '<link rel="stylesheet" href="/v2/site-frame.css">'
     stylesheet = {"about": "about", "rush": "rush", "interest": "rush"}.get(key)
     page_styles = f'<link rel="stylesheet" href="/{stylesheet}.css">' if stylesheet else ""
-    page_footer = (ROOT / "site/about-footer.html").read_text() if key == "about" else footer
-    if key == "rush":
-        share = f'''<div class="rush-footer-share">
-          <button class="button-secondary" type="button" data-share>Share with a friend</button>
-          <p data-share-status role="status" aria-live="polite"></p>
-          <noscript>
-            <style>.rush-footer-share button {{ display: none; }}</style>
-            <a href="mailto:?subject=Rush%20Phi%20Chi%20Theta%20at%20USF&amp;body={quote(origin + path, safe='')}">Email the Rush page</a>
-          </noscript>
-        </div>'''
-        page_footer = page_footer.replace('<a href="/rush">How Rush works</a>', share)
     source = f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -122,11 +114,10 @@ def render(key, body, scripts=""):
 <noscript><style>body:is(.home-page, .about-page, .rush-page) .v2hd.is-over-hero {{ background: var(--purple-deep); }}</style></noscript>
 </head><body class="{key}-page">
 <a class="skip-link" href="#main">Skip to content</a>{header(key)}
-<main id="main">{body}</main>{page_footer}
+<main id="main">{body}</main>{footer}
 {scripts}<script type="module" src="/site.js"></script>
 </body></html>'''
     source = source.replace("../assets/", "/assets/").replace('href="rush.html"', 'href="/rush"')
-    source = source.replace('href="../philanthropy.html"', 'href="/philanthropy"')
     page_file = OUTPUT / ("index.html" if key == "home" else path.lstrip("/") + ".html")
     page_file.parent.mkdir(parents=True, exist_ok=True)
     page_file.write_text(source)

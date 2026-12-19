@@ -157,6 +157,7 @@ document.querySelectorAll('[data-interest]').forEach(form => {
 
 document.querySelectorAll('[data-share]').forEach(button => {
   const status = button.parentElement.querySelector('[data-share-status]');
+  button.hidden = false;
   let sharing = false;
 
   button.addEventListener('click', async () => {

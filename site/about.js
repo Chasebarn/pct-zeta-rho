@@ -158,3 +158,13 @@ if (honorFeature) {
   honorFeature.dataset.enhanced = '';
   index.hidden = false;
 }
+
+const awardTitle = document.querySelector('#award-title');
+if (awardTitle && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const introduction = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    awardTitle.classList.add('in-view');
+    introduction.disconnect();
+  }, { rootMargin: '0px 0px 0px 0px' });
+  introduction.observe(awardTitle);
+}

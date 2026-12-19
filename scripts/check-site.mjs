@@ -28,6 +28,17 @@ for path in root.rglob('*.html'):
     route=path.relative_to(root)
     if path.stem=='404' or route.parts[0]=='assets':continue
     doc=Document();doc.feed(path.read_text());documents[route]=doc
+    content=path.read_text()
+    assert '{{recruitment_email}}' not in content,f'{path}: unresolved contact'
+    assert content.count('<footer ')==1, f'{path}: expected one shared footer'
+    footer=Document()
+    footer.feed(content.split('<footer ',1)[1].split('</footer>',1)[0])
+    footer_links=[link for link in footer.refs if not link.startswith('/assets/')]
+    assert footer_links==['/', 'https://www.instagram.com/pctusf/', 'https://www.linkedin.com/company/usfphichitheta/', '/privacy'], f'{path}: unexpected footer links {footer_links}'
+    if str(route)=='rush.html':
+        assert 'Fall 2026' not in content and 'href="/rush/interest"' in content
+        assert 'src="/rush.js"' in content and 'mailto:' in content
+    assert ('data-interest method=' in content) == (str(route)=='rush/interest.html'),f'{path}: unexpected interest form placement'
     assert doc.h1==1, f'{path}: expected one H1'
     assert len(doc.ids)==len(set(doc.ids)), f'{path}: duplicate IDs'
     assert all('alt' in image for image in doc.images), f'{path}: image missing alt'
@@ -50,7 +61,7 @@ print(f'Validated {len(documents)} pages, links, IDs, headings, image labels, re
 if (verification.status !== 0) process.exit(verification.status || 1);
 const config = JSON.parse(await readFile('vercel.json','utf8'));
 if (config.outputDirectory !== 'dist') throw new Error('Unexpected Vercel output directory');
-for (const script of ['assets/stat-counter.js','site/site.js','site/about.js','site/about-history.js','api/interest.js','api/health.js','scripts/dev.mjs']) {
+for (const script of ['assets/stat-counter.js','site/site.js','site/about.js','site/about-history.js','site/rush.js','api/interest.js','api/health.js','scripts/dev.mjs']) {
   const result = spawnSync(process.execPath,['--check',script],{stdio:'inherit'});
   if(result.status !== 0) process.exit(result.status || 1);
 }

@@ -10,13 +10,11 @@ class Document(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids=[]; self.refs=[]; self.h1=0; self.images=[]
-        self.stories=[]; self.pages=[]; self.controls=[]
+        self.controls=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if 'id' in a:self.ids.append(a['id'])
         if tag=='h1':self.h1+=1
-        if 'data-story' in a:self.stories.append(a['data-story'])
-        if 'data-page' in a:self.pages.append(a['data-page'])
         if 'aria-controls' in a:self.controls.extend(a['aria-controls'].split())
         if tag=='a' and 'href' in a:self.refs.append(a['href'])
         if tag in ('img','script') and a.get('src'):self.refs.append(a['src'])
@@ -43,7 +41,9 @@ for path in root.rglob('*.html'):
         assert 'Fall 2026' not in content and 'href="/rush/interest"' in content
         assert 'src="/rush.js"' in content and 'mailto:' in content
         assert doc.refs.count('/rush/interest')==1, 'Expected one Rush form link'
-        assert len(doc.stories)==len(set(doc.stories))==3 and sorted(doc.stories)==sorted(doc.pages), 'Every pillar must open its own story'
+        assert len([i for i in doc.images if i.get('src','').startswith('/assets/honorees/')])==content.count('name="rush-benefits"')==3, 'Each Rush benefit should have a member story'
+    if str(route) in ('rush.html', 'rush/interest.html'):
+        assert not any(term in content.lower() for term in ('invitation-only','invite-only','membership application','apply by invitation','a bid','initiation')), 'Selection details should stay off public Rush pages'
         assert set(doc.controls)<=set(doc.ids), 'Rush has a control with a missing target'
     assert ('data-interest method=' in content) == (str(route)=='rush/interest.html'),f'{path}: unexpected interest form placement'
     assert doc.h1==1, f'{path}: expected one H1'

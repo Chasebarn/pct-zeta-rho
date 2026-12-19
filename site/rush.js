@@ -1,84 +1,73 @@
-// Keep the image and proof with each topic if scripts are unavailable.
-const layout = document.querySelector('.rush-gain-layout');
-const panels = [...layout.querySelectorAll('details')];
-const stage = layout.querySelector('.rush-stories');
-const portraits = document.createElement('div');
-portraits.className = 'rush-portraits';
-const stories = document.createElement('div');
-stories.className = 'rush-captions';
-stories.setAttribute('aria-live', 'polite');
-stories.setAttribute('aria-atomic', 'true');
-stage.append(portraits, stories);
-const current = Math.max(0, panels.findIndex(panel => panel.open));
-let selected = current;
-
-const controls = panels.map((panel, index) => {
-  const figure = panel.querySelector('figure');
-  const portrait = figure.querySelector('img');
-  const caption = figure.querySelector('figcaption');
-  const name = caption.querySelector('h3').textContent;
+// The three event examples remain readable in order without scripting.
+const reel = document.querySelector('[data-event-reel]');
+const scenes = [...reel.querySelectorAll('article')];
+let current = 0;
+const buttons = scenes.map((scene, index) => {
+  const heading = scene.querySelector('h3');
+  const description = scene.querySelector('p');
+  const text = document.createElement('span');
+  text.textContent = description.textContent;
+  description.replaceChildren(text);
+  description.id = 'rush-event-' + index;
   const button = document.createElement('button');
   button.type = 'button';
-  button.setAttribute('aria-label', 'Show ' + name + '’s story');
-  button.append(portrait);
-  portraits.append(button);
-  const copy = document.createElement('div');
-  copy.className = 'rush-caption';
-  copy.append(...caption.childNodes);
-  stories.append(copy);
-  figure.remove();
-  panel.querySelector('summary').addEventListener('click', event => {
-    // A single topic always owns the visible story.
-    event.preventDefault();
-    select(index);
-  });
+  button.textContent = heading.textContent;
+  button.setAttribute('aria-controls', description.id);
   button.addEventListener('click', () => select(index));
-  panel.addEventListener('toggle', () => {
-    if (panel.open && selected !== index) select(index);
+  button.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+    buttons[current].focus({preventScroll: true});
   });
-  return { button, copy };
+  heading.replaceChildren(button);
+  return button;
 });
 
 function select(index) {
-  selected = index;
-  controls.forEach(({button,copy}, i) => {
-    const active = i === selected;
-    panels[i].open = active;
-    button.setAttribute('aria-pressed', String(active));
-    button.dataset.slot = active ? 'front' : (i + 1) % panels.length === selected ? 'left' : 'right';
-    copy.toggleAttribute('inert', !active);
+  current = index;
+  reel.dataset.active = String(index);
+  scenes.forEach((scene, i) => {
+    const active = i === index;
+    scene.classList.toggle('selected', active);
+    scene.querySelector('figure').setAttribute('aria-hidden', String(!active));
+    buttons[i].setAttribute('aria-expanded', String(active));
   });
 }
-select(current);
-layout.classList.add('enhanced');
 
-const step = delta => select((selected + delta + panels.length) % panels.length);
-portraits.addEventListener('keydown', event => {
-  if (!['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
-  event.preventDefault();
-  step(event.key === 'ArrowRight' ? 1 : -1);
-  controls[selected].button.focus({preventScroll: true});
-});
-let touch;
-portraits.addEventListener('touchstart', event => {
-  touch = event.touches.length === 1 ? event.touches[0] : null;
-}, { passive: true });
-portraits.addEventListener('touchcancel', () => { touch = null; });
-portraits.addEventListener('touchend', event => {
-  if (!touch) return;
-  const dx = event.changedTouches[0].clientX - touch.clientX;
-  const dy = event.changedTouches[0].clientY - touch.clientY;
-  touch = null;
-  if (Math.abs(dx) > 45 && Math.abs(dx) > 2 * Math.abs(dy)) step(-Math.sign(dx));
-}, {passive:true});
+function step(direction) {
+  select((current + direction + scenes.length) % scenes.length);
+}
+
+// Measure the open photo once per resize so widening its crop never stretches faces.
+function measure() {
+  const gap = parseFloat(getComputedStyle(reel).columnGap);
+  reel.style.setProperty('--expanded-width', (reel.clientWidth - 2 * gap) * .54 + 'px');
+}
+select(0);
+measure();
+if ('ResizeObserver' in window) new ResizeObserver(measure).observe(reel);
+else window.addEventListener('resize', measure);
+
+let start;
+reel.addEventListener('touchstart', e => {
+  start = e.touches.length === 1 ? e.touches[0] : null;
+}, {passive: true});
+reel.addEventListener('touchcancel', () => { start = null; });
+reel.addEventListener('touchend', e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) step(-Math.sign(dx));
+}, {passive: true});
 
 if ('IntersectionObserver' in window) {
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('arrived');
-      reveal.unobserve(entry.target);
+  const reveal = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      reel.closest('section').classList.add('in-view');
+      reveal.disconnect();
     }
-  }, {threshold: .08});
-  document.querySelectorAll('.scene-photo, .rush-portrait').forEach(el => reveal.observe(el));
+  });
+  reveal.observe(reel);
 }

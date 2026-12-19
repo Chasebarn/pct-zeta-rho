@@ -36,12 +36,14 @@ for path in root.rglob('*.html'):
     footer=Document()
     footer.feed(content.split('<footer ',1)[1].split('</footer>',1)[0])
     footer_links=[link for link in footer.refs if not link.startswith('/assets/')]
-    assert footer_links==['/', 'https://www.instagram.com/pctusf/', 'https://www.linkedin.com/company/usfphichitheta/', '/privacy'], f'{path}: unexpected footer links {footer_links}'
+    assert footer_links==['/', '/about', '/rush', 'https://www.instagram.com/pctusf/', 'https://www.linkedin.com/company/usfphichitheta/', '/privacy'], f'{path}: unexpected footer links {footer_links}'
     if str(route)=='rush.html':
         assert 'Fall 2026' not in content and 'href="/rush/interest"' in content
         assert 'src="/rush.js"' in content and 'mailto:' in content
         assert doc.refs.count('/rush/interest')==1, 'Expected one Rush form link'
-        assert len([i for i in doc.images if i.get('src','').startswith('/assets/honorees/')])==content.count('name="rush-benefits"')==3, 'Each Rush benefit should have a member story'
+        assert not any('/honorees/' in i['src'] for i in doc.images), 'Keep honoree profiles on About'
+        assert content.count('class="event-scene"') == 3, 'Rush needs three event examples'
+        assert all(name in content for name in ('Info Night','Workshop','Alumni Panel')), 'Missing Rush event'
     if str(route) in ('rush.html', 'rush/interest.html'):
         assert not any(term in content.lower() for term in ('invitation-only','invite-only','membership application','apply by invitation','a bid','initiation')), 'Selection details should stay off public Rush pages'
         assert set(doc.controls)<=set(doc.ids), 'Rush has a control with a missing target'

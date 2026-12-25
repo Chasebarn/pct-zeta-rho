@@ -59,12 +59,6 @@ if (invitations.length && 'IntersectionObserver' in window) {
   invitations.forEach(invitation => arrival.observe(invitation));
 }
 
-if (document.body.classList.contains('rush-page') && window.location.hash === '#interest') {
-  const destination = new URL('/rush/interest', window.location.origin);
-  destination.search = window.location.search;
-  window.location.replace(destination);
-}
-
 document.querySelectorAll('[data-interest]').forEach(form => {
   const status = form.querySelector('[data-form-status]');
   const button = form.querySelector('button[type="submit"]');
@@ -136,6 +130,12 @@ document.querySelectorAll('[data-interest]').forEach(form => {
       }
       form.reset();
       if (confirmation) {
+        const firstName = payload.name.trim().split(/\s+/)[0];
+        if (firstName && firstName.length <= 24) {
+          const name = document.createElement('em');
+          name.textContent = firstName + '.';
+          confirmation.querySelector('h2').replaceChildren('Thanks, ', name);
+        }
         const moveFocus = form.contains(document.activeElement) || document.activeElement === document.body;
         form.hidden = true;
         confirmation.hidden = false;

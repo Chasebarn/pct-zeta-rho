@@ -40,7 +40,8 @@ for path in root.rglob('*.html'):
     if str(route)=='rush.html':
         assert content.count("Fall 2026") == content.count("Fall 2026 archive") == 1, 'Mark the previous Rush cycle as past'
         assert 'src="/rush.js"' in content and 'mailto:' in content
-        assert doc.refs.count('/rush/interest')==2, 'The hero and closing should link to the same interest form'
+        assert doc.refs.count('#interest')==2 and 'interest' in doc.ids, 'The hero and closing should open the form in place'
+        assert '/rush/interest' not in doc.refs, 'Keep Rush signup on the page'
         assert not any('/honorees/' in i['src'] for i in doc.images), 'Keep honoree profiles on About'
         events = ('Info Night', 'Professional Workshop', 'Alumni Panel', 'Match Day', 'Fast Pass', 'Invite Only')
         guide = content.split('<div class="event-list">')[1].split('</section>')[0]
@@ -60,7 +61,9 @@ for path in root.rglob('*.html'):
     if str(route) in ('rush.html', 'rush/interest.html'):
         assert not any(term in content.lower() for term in ('invitation-only','invite-only','membership application','apply by invitation','a bid','initiation')), 'Selection details should stay off public Rush pages'
         assert set(doc.controls)<=set(doc.ids), 'Rush has a control with a missing target'
-    assert ('data-interest method=' in content) == (str(route)=='rush/interest.html'),f'{path}: unexpected interest form placement'
+    expected_forms = int(str(route) in ('rush.html','rush/interest.html'))
+    assert content.count('data-interest method="post" action="/api/interest"') == expected_forms, f'{path}: check form count and endpoint'
+    assert '{{interest_panel}}' not in content, f'{path}: missing interest panel'
     assert doc.h1==1, f'{path}: expected one H1'
     assert len(doc.ids)==len(set(doc.ids)), f'{path}: duplicate IDs'
     assert all('alt' in image for image in doc.images), f'{path}: image missing alt'

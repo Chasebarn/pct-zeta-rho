@@ -4,7 +4,7 @@
       <h1 id="rush-title">Rush PCT</h1>
       <p>University of South Florida</p>
       <p class="rush-intro">Meet members in your major, get feedback on your résumé and hear how alumni landed their first jobs.</p>
-      <a class="button" href="/rush/interest">Get Rush dates</a>
+      <a class="button" href="#interest">Get Rush dates</a>
     </div>
     <figure class="chapter-cover-media">
       <div class="chapter-cover-frame">
@@ -178,11 +178,13 @@
   </div>
 </section>
 
-<section class="rush-next on-dark" id="next-step" aria-labelledby="next-step-title">
-  <div class="wrap">
+<section class="rush-next on-dark" id="interest" tabindex="-1" aria-labelledby="next-step-title">
+  <div class="rush-mark" aria-hidden="true">ΦΧΘ</div>
+  <div class="wrap" id="next-step">
     <h2 id="next-step-title">Get <em>Rush dates</em></h2>
-    <p>Get the next schedule and locations by email. No commitment to join.</p>
-    <a class="button" href="/rush/interest" data-arrival-glow>Fill out interest form</a>
+    <p>We’ll email you the schedule and locations. No commitment to join.</p>
+    <a class="button" href="#interest" data-arrival-glow>Fill out interest form</a>
+    {{interest_panel}}
     <aside class="rush-contact" aria-label="Rush contact">
       <span>Questions or scheduling conflicts? <a href="mailto:{{recruitment_email}}">{{recruitment_email}}</a></span>
       <button class="button-secondary" type="button" data-share hidden>Share with a friend</button>

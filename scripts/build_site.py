@@ -39,6 +39,7 @@ home_style = re.search(r"<style>(.*?)</style>", original, re.S)[1].partition("/*
 home_main = re.search(r'<main id="main">(.*?)</main>', original, re.S)[1]
 home_js = re.search(r"<script>(.*?)</script>", original, re.S)[1]
 footer = (ROOT / "site/footer.html").read_text()
+interest_panel = (ROOT / "site/interest-panel.html").read_text()
 email = json.loads((ROOT / "site/chapter.json").read_text())["recruitment_email"]
 if not re.fullmatch(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}", email):
     raise ValueError("Invalid recruitment email in site/chapter.json")
@@ -78,6 +79,7 @@ def header(active):
 
 def render(key, body, scripts=""):
     title, description = titles[key]
+    body = body.replace("{{interest_panel}}", interest_panel)
     body = body.replace("{{recruitment_email}}", escape(email, quote=True))
     path = routes.get(key, "/" + key)
     origin = os.environ.get("SITE_URL", "").strip().rstrip("/") or "https://pct-zeta-rho.vercel.app"

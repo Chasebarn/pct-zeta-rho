@@ -27,7 +27,7 @@ Open [the local site](http://127.0.0.1:8770/). Restart after editing the source 
 | National chapter map | `assets/map/chapters.json` and `v2/chapter_map.py` |
 | Officers, service, awards and history | `site/pages/about.html`, `site/about.css` and the About scripts |
 | Rush eligibility, benefits and call to action | `site/pages/rush.html`, `site/rush.css`, `site/rush.js` |
-| Interest form, privacy and shared interactions | `site/pages/interest.html`, `site/pages/privacy.html`, `site/site.js` |
+| Interest form, privacy and shared interactions | `site/interest-panel.html`, `site/pages/interest.html`, `site/pages/privacy.html`, `site/site.js` |
 | Signup processing and tables | `api/interest.js` and `database/001-interest-signups.sql` |
 
 The build writes the public pages to `dist/`. It regenerates `v2/index.html` and `v2/site-frame.css` as intermediate files. Edit the sources in the table. The original repository also contains older GitHub Pages files at the root and a separate Pages publishing workflow. Those files have no role in the Vercel build.

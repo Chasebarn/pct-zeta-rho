@@ -346,8 +346,8 @@
 .rush-contact :is(a, button):hover { color: var(--rush-accent); }
 @media (prefers-reduced-motion: no-preference) {
   .rush-reasons details[open] .pillar-detail { animation: caption-in .45s var(--ease); }
-  .interactive .event-detail { transition: height .4s var(--ease), opacity .13s, visibility 0s .15s; }
-  .interactive .selected .event-detail { transition: height .4s var(--ease), opacity .24s .13s; }
+  .switching .event-detail { transition: height .4s var(--ease), opacity .13s, visibility 0s .15s; }
+  .switching .selected .event-detail { transition: height .4s var(--ease), opacity .24s .13s; }
   .event-photos.arrived { animation: photo-in .85s var(--ease); }
   .gain-topics.arrived [aria-selected="true"]::after { animation: underline-in .48s var(--ease); }
   .gain-stories [role="tabpanel"] { transition: opacity .32s ease, visibility 0s .32s; }
@@ -391,4 +391,110 @@
 @container rush-layout (max-width: 19em) {
   .interest-intro h1 { font-size: 2.95rem; }
   .interest-panel { padding-inline: .8rem; }
+}
+
+/* A real fragment link keeps Back, deep links and keyboard navigation native.
+   The full-bleed invitation sits flush under the sticky chapter header. */
+.rush-next#interest {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  /* Cancel the global 24px inset with a little bleed for mobile scroll rounding. */
+  scroll-margin-top: -32px;
+  outline: none;
+}
+.rush-mark {
+  position: absolute;
+  z-index: -1;
+  right: -.12em;
+  bottom: -.16em;
+  font: 400 clamp(12rem, 26vw, 30rem)/.88 var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: 1px #e6c65b30;
+  mask-image: linear-gradient(110deg, transparent 6%, #000 84%);
+  pointer-events: none;
+  user-select: none;
+}
+.rush-next:not(:target) .interest-panel, .rush-next:target .wrap > .button { display: none; }
+.rush-next:target {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--v2hd-h) - 12rem);
+  padding-block: calc(clamp(2.4rem, 6svh, 4.5rem) + 8px) clamp(1.4rem, 4svh, 3rem);
+}
+.rush-next:target h2 { font-size: clamp(3.25rem, min(7.3vw, 11svh), 7rem); }
+.rush-next:target .wrap > p { max-width: 46em; margin-block: .85rem 2.25rem; }
+.rush-next:target .rush-contact { margin-top: 1.8rem; font-size: .92rem; color: #e4dcea; }
+.rush-next .interest-panel {
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+.rush-next .interest-form { gap: 1.25rem 1.65rem; }
+.rush-next .form-field { gap: .37rem; }
+.rush-next .form-field label { font-size: .93rem; font-weight: 500; }
+.rush-next .field-optional { color: #d1c8d9; font-size: .92em; }
+.rush-next .form-field:focus-within label { color: var(--gold-soft); }
+.rush-next .form-field input {
+  padding: .5rem .65rem;
+  min-height: 47px;
+  border: 0;
+  border-bottom: 1px solid #baaec9;
+  background: #f9f5ff0b linear-gradient(var(--gold-soft), var(--gold-soft)) left bottom / 0 2px no-repeat;
+  color: var(--paper);
+  color-scheme: dark;
+  transition: background-size .35s var(--ease), background-color .22s ease;
+}
+.rush-next .form-field input:hover { background-color: #ffffff13; }
+.rush-next .form-field input:focus {
+  background-color: #ffffff19;
+  background-size: 100% 2px;
+  border-color: transparent;
+  outline: 1px solid transparent;
+}
+.rush-next .form-field input[type=number] { appearance: textfield; }
+.rush-next .form-field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.rush-next .form-field input[aria-invalid=true] { border-color: #ffb6b6; }
+.rush-next .form-consent { justify-self: center; margin: 0; }
+.rush-next .form-consent:has(.field-error) { display: grid; grid-template-columns: auto 1fr; gap: .2rem .75rem; }
+.rush-next .form-consent .field-error { grid-column: 2; }
+.rush-next .form-consent input { accent-color: var(--gold-soft); }
+.rush-next .interest-form .button {
+  grid-column: 1/-1;
+  justify-self: center;
+  font-size: 1.12rem;
+  min-height: 56px;
+}
+.rush-next .interest-panel [data-form-status] { text-align: center; font-size: 1rem; }
+.rush-next .interest-panel :is([data-form-status][data-state], .field-error) { color: #ffc9c9; }
+.rush-next .interest-panel .text-link { color: var(--gold-soft); }
+.chapter-seal { width: 7rem; position: relative; margin-bottom: 1rem; }
+.chapter-seal svg { display: block; width: 100%; font: 600 11.5px var(--font-text); letter-spacing: 2.4px; }
+.chapter-seal img { position: absolute; width: 41%; height: auto; inset: 0; margin: auto; }
+.rush-next:has(.signup-confirmation:not([hidden])) .wrap > :is(h2, p),
+.rush-next .signup-confirmation .text-link { display: none; }
+.rush-next .signup-confirmation { text-align: center; outline: none; }
+.rush-next .chapter-seal { width: clamp(7.5rem, 17svh, 10rem); margin: 0 auto 1.4rem; }
+.rush-next .signup-confirmation h2 { overflow-wrap: anywhere; }
+.rush-next .signup-confirmation p { margin: 1rem auto; text-wrap: balance; max-width: 37ch; }
+@container rush-layout (max-width: 46.875rem) {
+  .rush-next:target { padding-block: calc(2rem + 8px) 1.25rem; }
+  .rush-next:target .wrap > p { margin: .6rem auto 1.55rem; }
+  .rush-next:target .rush-contact { margin-top: 1.15rem; }
+  .rush-next .interest-panel { max-width: 29rem; }
+  .rush-next .interest-form { gap: .85rem; }
+  .rush-next .form-consent { line-height: 1.45; }
+  .rush-next .interest-form .button { width: 100%; min-height: 52px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.rush-next:target) { scroll-behavior: smooth; }
+  .rush-next.arrived .rush-mark { animation: letterpress 1.2s var(--ease); }
+  .chapter-seal { animation: stamp .5s var(--ease); }
+  @keyframes letterpress {
+    from { opacity: 0; translate: 0 .085em; }
+    50% { -webkit-text-stroke-color: #e6c65b57; }
+  }
+  @keyframes stamp { from { transform: scale(1.16) rotate(-9deg); opacity: 0; } }
 }

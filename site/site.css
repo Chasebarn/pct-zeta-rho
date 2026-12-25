@@ -112,7 +112,7 @@ body:is(.about-page, .rush-page) .v2hd.is-over-hero { background: transparent; b
 .about-hero .text-link{display:inline-flex;margin-top:1rem}
 .wrap{padding-inline:0}
 @media(max-width:749px){.interest-form .button{grid-column:1/-1;justify-self:stretch}}
-.field-error{font-size:.82rem!important;color:#8c2e37!important;margin:.2rem 0 0!important}
+.field-error{font-size:.82rem!important;color:#8c2e37;margin:.2rem 0 0!important}
 .page-hero .page-intro+p{margin-top:1rem}
 /* Chapter leadership */
 .roster-grid,

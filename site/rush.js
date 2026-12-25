@@ -23,7 +23,7 @@ events.append(photos);
 function makeButton(title, panel) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = title.textContent;
+  button.append(...title.childNodes);
   button.setAttribute('aria-controls', panel.id);
   return button;
 }
@@ -52,7 +52,7 @@ function showEvent(index) {
 }
 
 const initialEvent = scenes.findIndex(scene => '#' + scene.id === location.hash);
-showEvent(initialEvent < 0 ? 1 : initialEvent);
+showEvent(initialEvent < 0 ? 0 : initialEvent);
 events.classList.add('interactive');
 
 // Allocate the tallest caption once per layout, including after web fonts load.
@@ -66,7 +66,7 @@ function fitCaptions() {
 fitCaptions();
 if ('ResizeObserver' in window) {
   const observer = new ResizeObserver(fitCaptions);
-  captions.forEach(caption => observer.observe(caption.firstElementChild));
+  captions.forEach(caption => observer.observe(caption));
   observer.observe(list);
 } else {
   window.addEventListener('resize', fitCaptions);

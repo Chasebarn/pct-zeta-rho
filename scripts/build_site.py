@@ -46,7 +46,7 @@ if not re.fullmatch(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}", email):
 
 titles = {
     "home": ("Phi Chi Theta at USF · Zeta Rho", "Zeta Rho is USF’s professional business fraternity. Explore the chapter, member outcomes, and the Rush process."),
-    "rush": ("Rush Phi Chi Theta at USF", "See who can Rush, what happens at recruitment events, and how to get updates from Phi Chi Theta at USF."),
+    "rush": ("Rush Phi Chi Theta at USF", "Meet Phi Chi Theta, a professional business fraternity at USF. Explore all six Rush events, check eligibility and sign up for the next schedule."),
     "interest": ("Rush Interest Form · Phi Chi Theta at USF", "Leave your details to hear from Zeta Rho about the next round of recruitment at USF."),
     "about": ("About Zeta Rho · Phi Chi Theta at USF", "Explore Zeta Rho’s history, service in Tampa Bay, Fall Summit, Muma 25 Under 25 honorees, and chapter leadership."),
     "privacy": ("Interest Form Privacy · Phi Chi Theta at USF", "How Phi Chi Theta Zeta Rho uses and stores details submitted through its Rush interest form."),
@@ -84,16 +84,19 @@ def render(key, body, scripts=""):
     canonical = f'<link rel="canonical" href="{escape(origin + path, quote=True)}">' if origin else ""
     if origin:
         public_url = escape(origin + path, quote=True)
-        share_images = {
-            "rush": ("rush-members", "Phi Chi Theta members in white Rush shirts outside a campus building"),
-            "interest": ("rush-members", "Phi Chi Theta members in white Rush shirts outside a campus building"),
-            "about": ("chapter-speaker-audience", "A Zeta Rho student and a guest speaker stand in front of chapter members"),
-        }
-        image, image_alt = share_images.get(key, ("chapter-gathering", "Zeta Rho members at a chapter event"))
-        photo = f"{escape(origin, quote=True)}/assets/chapter/{image}-share.jpg"
+        if key in ("rush", "interest"):
+            image = "rush-chapter.jpg"
+            image_alt = "Five Zeta Rho members together at a Phi Chi Theta event"
+            width, height = 2560, 1706
+        else:
+            image, image_alt = {
+                "about": ("chapter-speaker-audience-share.jpg", "A Zeta Rho student and a guest speaker stand in front of chapter members"),
+            }.get(key, ("chapter-gathering-share.jpg", "Zeta Rho members at a chapter event"))
+            width, height = 1200, 630
+        photo = f"{escape(origin, quote=True)}/assets/chapter/{image}"
         canonical += f'<meta property="og:url" content="{public_url}"><meta property="og:image" content="{photo}">'
         canonical += f'<meta property="og:image:alt" content="{escape(image_alt, quote=True)}">'
-        canonical += '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
+        canonical += f'<meta property="og:image:width" content="{width}"><meta property="og:image:height" content="{height}"><meta name="twitter:card" content="summary_large_image">'
     section_styles = f"<style>{home_style}</style>" if key == "home" else '<link rel="stylesheet" href="/v2/site-frame.css">'
     stylesheet = {"about": "about", "rush": "rush", "interest": "rush"}.get(key)
     page_styles = f'<link rel="stylesheet" href="/{stylesheet}.css">' if stylesheet else ""

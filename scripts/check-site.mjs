@@ -38,14 +38,22 @@ for path in root.rglob('*.html'):
     footer_links=[link for link in footer.refs if not link.startswith('/assets/')]
     assert footer_links==['/', '/about', '/rush', 'https://www.instagram.com/pctusf/', 'https://www.linkedin.com/company/usfphichitheta/', '/privacy'], f'{path}: unexpected footer links {footer_links}'
     if str(route)=='rush.html':
-        assert content.count("Fall 2026") == content.count("A look back at Fall 2026.") == 1, 'Mark the previous Rush cycle as past'
+        assert content.count("Fall 2026") == content.count("Fall 2026 archive") == 1, 'Mark the previous Rush cycle as past'
         assert 'src="/rush.js"' in content and 'mailto:' in content
-        assert doc.refs.count('/rush/interest')==1, 'Expected one Rush form link'
+        assert doc.refs.count('/rush/interest')==2, 'The hero and closing should link to the same interest form'
         assert not any('/honorees/' in i['src'] for i in doc.images), 'Keep honoree profiles on About'
         events = ('Info Night', 'Professional Workshop', 'Alumni Panel', 'Match Day', 'Fast Pass', 'Invite Only')
         guide = content.split('<div class="event-list">')[1].split('</section>')[0]
         assert guide.count('<article ') == guide.count('class="event-detail"') == len(events)
-        assert all(guide.count(f'<h3>{name}</h3>') == 1 for name in events), 'Missing or repeated Rush event'
+        from datetime import date
+        for name, day, scene in zip(events, (1, 3, 8, 10, 15, None), guide.split('<article ')[1:]):
+            assert f'>{name}<' in scene, f'Unexpected or missing event {name}'
+            if day:
+                stamp = date(2026, 9, day).isoformat()
+                assert f'<time datetime="{stamp}">Sep {day}</time>' in scene, f'Check date for {name}'
+                assert 'BSN 225' in scene and '7 PM' in scene
+            else:
+                assert '<time' not in scene and 'BSN 225' not in scene, 'Final event has no public time or location'
         assert content.count('data-count>') == 3, 'Keep all three pillars visible'
         assert content.count('<strong>During Rush</strong>') == content.count('<strong>As a member</strong>') == 3
         assert all(f'<h3>{name}</h3>' in content for name in ('Connections', 'Leadership', 'Community'))

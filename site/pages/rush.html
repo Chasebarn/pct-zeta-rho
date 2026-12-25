@@ -181,15 +181,19 @@
 <section class="rush-next on-dark" id="interest" tabindex="-1" aria-labelledby="next-step-title">
   <div class="rush-mark" aria-hidden="true">ΦΧΘ</div>
   <div class="wrap" id="next-step">
-    <h2 id="next-step-title">Get <em>Rush dates</em></h2>
-    <p>We’ll email you the schedule and locations. No commitment to join.</p>
-    <a class="button" href="#interest" data-arrival-glow>Fill out interest form</a>
-    {{interest_panel}}
-    <aside class="rush-contact" aria-label="Rush contact">
-      <span>Questions or scheduling conflicts? <a href="mailto:{{recruitment_email}}">{{recruitment_email}}</a></span>
-      <button class="button-secondary" type="button" data-share hidden>Share with a friend</button>
-      <p data-share-status role="status" aria-live="polite"></p>
-    </aside>
+    <h2 id="next-step-title">Meet us at <em>Rush</em></h2>
+    <p>Get event dates and locations by email.</p>
+    <a class="button" href="/rush/interest" data-arrival-glow>Join the interest list</a>
   </div>
 </section>
+
+<aside class="rush-contact" aria-label="Rush contact and sharing">
+  <div class="wrap">
+    <p>Questions or scheduling conflicts? <a href="mailto:{{recruitment_email}}">{{recruitment_email}}</a></p>
+    <div class="rush-share">
+      <button class="button-secondary" type="button" data-share hidden>Share with a friend</button>
+      <p data-share-status role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</aside>
 <script type="module" src="/rush.js"></script>

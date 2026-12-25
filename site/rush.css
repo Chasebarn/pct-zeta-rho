@@ -316,34 +316,76 @@
   .gain-stories figcaption strong { margin: .28em 0 .1em; }
 }
 
+/* The hero links to this invitation. Keep it identical when scrolling or returning. */
 .rush-next {
-  padding-block: var(--rush-space) calc(var(--rush-space) * .8);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  min-block-size: min(55svh, 42rem);
+  padding-block: clamp(4rem, 7vw, 7rem);
   color: var(--paper);
   background: radial-gradient(ellipse at 50% 70%, #432d5a, transparent 76%), var(--purple-deep);
   text-align: center;
 }
-.rush-page .rush-next h2 { font-size: clamp(3.5rem, 8.4vw, 8.5rem); }
-.rush-next .wrap > p { max-width: 45ch; margin: 1rem auto 1.6rem; color: #f3edf6; text-wrap: balance; }
+.rush-next#interest {
+  /* Keep the purple edge under the sticky header, including mobile scroll rounding. */
+  scroll-margin-top: -32px;
+  outline: none;
+}
+.rush-mark {
+  position: absolute;
+  z-index: -1;
+  right: -.12em;
+  bottom: -.16em;
+  font: 400 clamp(12rem, 26vw, 30rem)/.88 var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: 1px #e6c65b30;
+  mask-image: linear-gradient(110deg, transparent 6%, #000 84%);
+  pointer-events: none;
+  user-select: none;
+}
+.rush-page .rush-next h2 { font-size: clamp(3.5rem, 8.4vw, 8rem); }
+.rush-next .wrap > p { margin: .85rem auto 0; color: #f3edf6; text-wrap: balance; }
 .rush-next .button {
   min-width: min(100%, 18rem);
-  min-height: 58px;
+  min-height: 60px;
+  margin-top: clamp(1.5rem, 2.4vw, 2.25rem);
   padding-inline: clamp(1.3rem, 3vw, 2.7rem);
-  font-size: clamp(1.07rem, 1.55vw, 1.3rem);
+  font-size: clamp(1.1rem, 1.45vw, 1.25rem);
 }
-.rush-contact { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 2rem; margin-top: 1.05rem; font-size: .95rem; }
+.rush-contact { background: var(--paper); color: var(--ink); }
+.rush-contact .wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .35rem 1.5rem;
+  padding-block: clamp(1rem, 1.8vw, 1.6rem);
+}
+.rush-contact p { margin: 0; line-height: 1.5; }
 .rush-contact a, .rush-contact .button-secondary {
-  color: inherit;
-  font-size: inherit;
-  font-weight: 500;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  text-decoration-color: #ffffff70;
-  text-underline-offset: .25em;
+  color: var(--purple);
+  font-size: inherit;
+  font-weight: 500;
+  text-underline-offset: .24em;
+  text-decoration-color: #4b2e8370;
 }
-.rush-contact .button-secondary[hidden], .rush-contact [data-share-status]:empty { display: none; }
-.rush-contact [data-share-status] { flex-basis: 100%; font-size: .95rem; overflow-wrap: anywhere; }
-.rush-contact :is(a, button):hover { color: var(--rush-accent); }
+.rush-contact :is(a, button):hover { text-decoration-color: currentColor; }
+.rush-share { text-align: right; }
+.rush-share [data-share-status] { font-size: .9rem; overflow-wrap: anywhere; }
+.rush-share [hidden], .rush-share [data-share-status]:empty { display: none; }
+@container rush-layout (max-width: 47.5rem) {
+  .rush-next { min-block-size: min(45svh, 26rem); }
+  .rush-page .rush-next h2 { font-size: clamp(3.5rem, 16vw, 5rem); }
+  .rush-contact .wrap { flex-direction: column; text-align: center; gap: 0; }
+  .rush-contact p, .rush-share { text-align: center; text-wrap: balance; }
+  .rush-contact p a { display: flex; justify-content: center; }
+  .rush-share:has([hidden]) { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .rush-reasons details[open] .pillar-detail { animation: caption-in .45s var(--ease); }
   .switching .event-detail { transition: height .4s var(--ease), opacity .13s, visibility 0s .15s; }
@@ -393,101 +435,9 @@
   .interest-panel { padding-inline: .8rem; }
 }
 
-/* A real fragment link keeps Back, deep links and keyboard navigation native.
-   The full-bleed invitation sits flush under the sticky chapter header. */
-.rush-next#interest {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  /* Cancel the global 24px inset with a little bleed for mobile scroll rounding. */
-  scroll-margin-top: -32px;
-  outline: none;
-}
-.rush-mark {
-  position: absolute;
-  z-index: -1;
-  right: -.12em;
-  bottom: -.16em;
-  font: 400 clamp(12rem, 26vw, 30rem)/.88 var(--font-display);
-  color: transparent;
-  -webkit-text-stroke: 1px #e6c65b30;
-  mask-image: linear-gradient(110deg, transparent 6%, #000 84%);
-  pointer-events: none;
-  user-select: none;
-}
-.rush-next:not(:target) .interest-panel, .rush-next:target .wrap > .button { display: none; }
-.rush-next:target {
-  display: grid;
-  align-items: center;
-  min-height: calc(100svh - var(--v2hd-h) - 12rem);
-  padding-block: calc(clamp(2.4rem, 6svh, 4.5rem) + 8px) clamp(1.4rem, 4svh, 3rem);
-}
-.rush-next:target h2 { font-size: clamp(3.25rem, min(7.3vw, 11svh), 7rem); }
-.rush-next:target .wrap > p { max-width: 46em; margin-block: .85rem 2.25rem; }
-.rush-next:target .rush-contact { margin-top: 1.8rem; font-size: .92rem; color: #e4dcea; }
-.rush-next .interest-panel {
-  max-width: 42rem;
-  margin-inline: auto;
-  padding: 0;
-  background: transparent;
-  text-align: left;
-}
-.rush-next .interest-form { gap: 1.25rem 1.65rem; }
-.rush-next .form-field { gap: .37rem; }
-.rush-next .form-field label { font-size: .93rem; font-weight: 500; }
-.rush-next .field-optional { color: #d1c8d9; font-size: .92em; }
-.rush-next .form-field:focus-within label { color: var(--gold-soft); }
-.rush-next .form-field input {
-  padding: .5rem .65rem;
-  min-height: 47px;
-  border: 0;
-  border-bottom: 1px solid #baaec9;
-  background: #f9f5ff0b linear-gradient(var(--gold-soft), var(--gold-soft)) left bottom / 0 2px no-repeat;
-  color: var(--paper);
-  color-scheme: dark;
-  transition: background-size .35s var(--ease), background-color .22s ease;
-}
-.rush-next .form-field input:hover { background-color: #ffffff13; }
-.rush-next .form-field input:focus {
-  background-color: #ffffff19;
-  background-size: 100% 2px;
-  border-color: transparent;
-  outline: 1px solid transparent;
-}
-.rush-next .form-field input[type=number] { appearance: textfield; }
-.rush-next .form-field input::-webkit-inner-spin-button { -webkit-appearance: none; }
-.rush-next .form-field input[aria-invalid=true] { border-color: #ffb6b6; }
-.rush-next .form-consent { justify-self: center; margin: 0; }
-.rush-next .form-consent:has(.field-error) { display: grid; grid-template-columns: auto 1fr; gap: .2rem .75rem; }
-.rush-next .form-consent .field-error { grid-column: 2; }
-.rush-next .form-consent input { accent-color: var(--gold-soft); }
-.rush-next .interest-form .button {
-  grid-column: 1/-1;
-  justify-self: center;
-  font-size: 1.12rem;
-  min-height: 56px;
-}
-.rush-next .interest-panel [data-form-status] { text-align: center; font-size: 1rem; }
-.rush-next .interest-panel :is([data-form-status][data-state], .field-error) { color: #ffc9c9; }
-.rush-next .interest-panel .text-link { color: var(--gold-soft); }
 .chapter-seal { width: 7rem; position: relative; margin-bottom: 1rem; }
 .chapter-seal svg { display: block; width: 100%; font: 600 11.5px var(--font-text); letter-spacing: 2.4px; }
 .chapter-seal img { position: absolute; width: 41%; height: auto; inset: 0; margin: auto; }
-.rush-next:has(.signup-confirmation:not([hidden])) .wrap > :is(h2, p),
-.rush-next .signup-confirmation .text-link { display: none; }
-.rush-next .signup-confirmation { text-align: center; outline: none; }
-.rush-next .chapter-seal { width: clamp(7.5rem, 17svh, 10rem); margin: 0 auto 1.4rem; }
-.rush-next .signup-confirmation h2 { overflow-wrap: anywhere; }
-.rush-next .signup-confirmation p { margin: 1rem auto; text-wrap: balance; max-width: 37ch; }
-@container rush-layout (max-width: 46.875rem) {
-  .rush-next:target { padding-block: calc(2rem + 8px) 1.25rem; }
-  .rush-next:target .wrap > p { margin: .6rem auto 1.55rem; }
-  .rush-next:target .rush-contact { margin-top: 1.15rem; }
-  .rush-next .interest-panel { max-width: 29rem; }
-  .rush-next .interest-form { gap: .85rem; }
-  .rush-next .form-consent { line-height: 1.45; }
-  .rush-next .interest-form .button { width: 100%; min-height: 52px; }
-}
 @media (prefers-reduced-motion: no-preference) {
   html:has(.rush-next:target) { scroll-behavior: smooth; }
   .rush-next.arrived .rush-mark { animation: letterpress 1.2s var(--ease); }

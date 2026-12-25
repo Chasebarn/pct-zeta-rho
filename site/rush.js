@@ -139,19 +139,6 @@ function enableNavigation(controls, surface, select, active, vertical = false) {
 enableNavigation(eventButtons, photos, showEvent, '[aria-expanded="true"]', true);
 enableNavigation(tabs, document.querySelector('.gain-stories'), showStory, '[aria-selected="true"]');
 
-// On a fresh deep link, the browser can restore scroll before :target opens
-// the form. Align it once after layout, leaving Back and manual scrolling alone.
-if (location.hash === '#interest') {
-  window.addEventListener('pageshow', async event => {
-    if (event.persisted) return;
-    await document.fonts.ready;
-    const signup = document.getElementById('interest');
-    if (location.hash === '#interest' && !signup.querySelector(':focus')) {
-      signup.scrollIntoView({ behavior: 'instant' });
-    }
-  }, { once: true });
-}
-
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const arrival = new IntersectionObserver(entries => {
     for (const entry of entries) {

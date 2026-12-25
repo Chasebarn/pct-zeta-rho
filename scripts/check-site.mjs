@@ -38,12 +38,17 @@ for path in root.rglob('*.html'):
     footer_links=[link for link in footer.refs if not link.startswith('/assets/')]
     assert footer_links==['/', '/about', '/rush', 'https://www.instagram.com/pctusf/', 'https://www.linkedin.com/company/usfphichitheta/', '/privacy'], f'{path}: unexpected footer links {footer_links}'
     if str(route)=='rush.html':
-        assert 'Fall 2026' not in content and 'href="/rush/interest"' in content
+        assert content.count("Fall 2026") == content.count("A look back at Fall 2026.") == 1, 'Mark the previous Rush cycle as past'
         assert 'src="/rush.js"' in content and 'mailto:' in content
         assert doc.refs.count('/rush/interest')==1, 'Expected one Rush form link'
         assert not any('/honorees/' in i['src'] for i in doc.images), 'Keep honoree profiles on About'
-        assert content.count('class="event-scene"') == 3, 'Rush needs three event examples'
-        assert all(name in content for name in ('Info Night','Workshop','Alumni Panel')), 'Missing Rush event'
+        events = ('Info Night', 'Professional Workshop', 'Alumni Panel', 'Match Day', 'Fast Pass', 'Invite Only')
+        guide = content.split('<div class="event-list">')[1].split('</section>')[0]
+        assert guide.count('<article ') == guide.count('class="event-detail"') == len(events)
+        assert all(guide.count(f'<h3>{name}</h3>') == 1 for name in events), 'Missing or repeated Rush event'
+        assert content.count('data-count>') == 3, 'Keep all three pillars visible'
+        assert content.count('<strong>During Rush</strong>') == content.count('<strong>As a member</strong>') == 3
+        assert all(f'<h3>{name}</h3>' in content for name in ('Connections', 'Leadership', 'Community'))
     if str(route) in ('rush.html', 'rush/interest.html'):
         assert not any(term in content.lower() for term in ('invitation-only','invite-only','membership application','apply by invitation','a bid','initiation')), 'Selection details should stay off public Rush pages'
         assert set(doc.controls)<=set(doc.ids), 'Rush has a control with a missing target'

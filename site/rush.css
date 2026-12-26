@@ -228,6 +228,10 @@
 @container rush-layout (min-width: 66.01rem) and (max-width: 77rem) {
   .event-photos .rush-crop img { object-position: 19% 50%; }
 }
+/* Leave room for the previous event to close when following a shared link. */
+.rush-events.interactive .event-list article[id] {
+  scroll-margin-top: calc(var(--caption-height, 7em) + .9rem);
+}
 .interactive .event-detail {
   height: 0;
   visibility: hidden;
@@ -283,7 +287,7 @@
 .gain-topics button::after { height: 3px; bottom: 0; }
 .gain-topics [aria-selected="true"] { color: var(--purple); }
 .gain-stories { display: grid; gap: 2rem; }
-.gain-stories article {
+.gain-story {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
   gap: clamp(1rem, 2vw, 2rem);
@@ -311,16 +315,13 @@
 @container rush-layout (max-width: 37.5rem) {
   .rush-gains { max-width: 29rem; }
   .gain-topics:not([hidden]) { font-size: clamp(.8rem, 3.85vw, 1.1rem); gap: 4vw; margin-block: .6rem 1.4rem; }
-  .gain-stories article { grid-template-columns: 1fr; gap: 1.6rem; align-content: start; }
+  .gain-story { grid-template-columns: 1fr; gap: 1.6rem; align-content: start; }
   .gain-stories figure > div { aspect-ratio: 1.9; }
   .gain-stories figcaption strong { margin: .28em 0 .1em; }
 }
 
 /* The hero links to this invitation. Keep it identical when scrolling or returning. */
 .rush-next {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
   display: grid;
   align-items: center;
   min-block-size: min(55svh, 42rem);
@@ -333,18 +334,6 @@
   /* Keep the purple edge under the sticky header, including mobile scroll rounding. */
   scroll-margin-top: -32px;
   outline: none;
-}
-.rush-mark {
-  position: absolute;
-  z-index: -1;
-  right: -.12em;
-  bottom: -.16em;
-  font: 400 clamp(12rem, 26vw, 30rem)/.88 var(--font-display);
-  color: transparent;
-  -webkit-text-stroke: 1px #e6c65b30;
-  mask-image: linear-gradient(110deg, transparent 6%, #000 84%);
-  pointer-events: none;
-  user-select: none;
 }
 .rush-page .rush-next h2 { font-size: clamp(3.5rem, 8.4vw, 8rem); }
 .rush-next .wrap > p { margin: .85rem auto 0; color: #f3edf6; text-wrap: balance; }
@@ -417,6 +406,10 @@
 .interest-intro p { max-width: 35ch; margin: .9rem 0 .35rem; font-size: 1.05rem; line-height: 1.65; }
 .interest-panel { min-width: 0; padding: clamp(1.25rem, 3.8vw, 2.8rem); background: var(--paper-deep); }
 .interest-panel .button { appearance: none; }
+@container rush-layout (min-width: 47em) and (max-width: 60em) {
+  .interest-panel .field-optional { display: block; }
+  .interest-panel .button { justify-self: stretch; }
+}
 .interest-panel .form-consent { min-height: 44px; align-items: center; cursor: pointer; }
 .interest-panel .form-consent input { margin: 0; }
 .interest-panel [data-form-status][data-state="invalid"] { color: #8c2e37; }
@@ -440,11 +433,6 @@
 .chapter-seal img { position: absolute; width: 41%; height: auto; inset: 0; margin: auto; }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.rush-next:target) { scroll-behavior: smooth; }
-  .rush-next.arrived .rush-mark { animation: letterpress 1.2s var(--ease); }
   .chapter-seal { animation: stamp .5s var(--ease); }
-  @keyframes letterpress {
-    from { opacity: 0; translate: 0 .085em; }
-    50% { -webkit-text-stroke-color: #e6c65b57; }
-  }
   @keyframes stamp { from { transform: scale(1.16) rotate(-9deg); opacity: 0; } }
 }

@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import chapter from '../site/chapter.json' with { type: 'json' };
 
 const MAX_BODY_BYTES = 12_000;
 const WINDOW_LIMIT = 120;
@@ -97,7 +98,7 @@ function cleanText(value) {
   return typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ') : '';
 }
 
-export function validateInterest(body) {
+export function validateInterest(body, season = chapter.default_season) {
   const errors = {};
   const name = cleanText(body.name);
   const email = cleanText(body.email).toLowerCase();
@@ -118,8 +119,10 @@ export function validateInterest(body) {
   }
   if (body.graduationYear !== undefined && body.graduationYear !== null && body.graduationYear !== '') {
     const year = String(body.graduationYear);
-    if (!/^\d{4}$/.test(year) || Number(year) < 2000 || Number(year) > 2100) {
-      errors.graduationYear = 'Enter a four-digit graduation year.';
+    const firstYear = Number(season.match(/(?:^|-)(20[0-9]{2}|2100)$/)?.[1] || 2000);
+    if (!['string', 'number'].includes(typeof body.graduationYear) ||
+        !/^\d{4}$/.test(year) || Number(year) < firstYear || Number(year) > 2100) {
+      errors.graduationYear = `Enter a year from ${firstYear} to 2100 or leave this field blank.`;
     } else {
       graduationYear = Number(year);
     }
@@ -176,7 +179,8 @@ export function createInterestHandler({ env = process.env, connect = connectData
     if (typeof body.website === 'string' && body.website.trim()) {
       return reply(response, 200, { ok: true, message: SUCCESS_MESSAGE });
     }
-    const { errors, values } = validateInterest(body);
+    const season = env.RUSH_SEASON || chapter.default_season;
+    const { errors, values } = validateInterest(body, season);
     if (Object.keys(errors).length) {
       return reply(response, 400, { ok: false, message: 'Please check the highlighted fields.', errors });
     }
@@ -188,7 +192,7 @@ export function createInterestHandler({ env = process.env, connect = connectData
       const sql = await connect(env.DATABASE_URL);
       const rows = await sql.query(SAVE_INTEREST_SQL, [
         requestKey(request, env), values.name, values.email, values.major,
-        values.graduationYear, values.source, env.RUSH_SEASON || 'spring-2027', WINDOW_LIMIT,
+        values.graduationYear, values.source, season, WINDOW_LIMIT,
       ]);
       if (rows[0]?.rate_limited) {
         response.setHeader('Retry-After', String(WINDOW_SECONDS));

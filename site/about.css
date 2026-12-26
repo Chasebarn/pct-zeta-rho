@@ -489,7 +489,7 @@
 .honor-index button:focus-visible { z-index: 1; outline-offset: -3px; }
 .honor-index time {
   justify-self: end;
-  color: var(--ink-mute);
+  color: #60556e;
   font: 600 .77rem/1.25 var(--font-text);
   font-variant-numeric: tabular-nums;
 }
@@ -526,7 +526,7 @@
   transition: opacity 250ms ease, transform 300ms var(--ease);
 }
 .honor-story > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; align-self: center; }
-.honor-story time { color: var(--gold-ink); font-size: .89rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.honor-story time { color: #795d10; font-size: .89rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .about-page .honor-story h3 {
   margin: .28rem 0 .5rem;
   font-size: clamp(1.75rem, 3.45vw, 3.15rem);
@@ -574,7 +574,7 @@
 }
 .honor-archive[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .honor-years { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.2rem; margin: 0; padding: .8rem 0 1.35rem; }
-.honor-years dt { color: var(--gold-ink); font-size: .9rem; font-weight: 650; }
+.honor-years dt { color: #795d10; font-size: .9rem; font-weight: 650; }
 .honor-years dd { display: grid; margin: .15rem 0 0; }
 .honor-years a { display: flex; align-items: center; min-height: 44px; color: var(--purple); font-size: .96rem; line-height: 1.35; }
 

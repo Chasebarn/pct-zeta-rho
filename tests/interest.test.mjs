@@ -42,6 +42,14 @@ test('normalizes one email key and keeps optional fields empty', () => {
   assert.equal(result.values.graduationYear, null);
 });
 
+test('checks an optional graduation year against the configured Rush cycle', () => {
+  const check = graduationYear => validateInterest({ ...sample, graduationYear }, 'spring-2028');
+  assert.match(check(2027).errors.graduationYear, /2028/);
+  assert.ok(check(['2028']).errors.graduationYear);
+  assert.equal(check('2028').values.graduationYear, 2028);
+  assert.deepEqual(check('').errors, {});
+});
+
 test('rejects consent strings, control characters, and malformed graduation years', () => {
   const { errors } = validateInterest({ ...sample, consent: 'true', email: 'a\u0000@example.test', graduationYear: '2029.5' });
   assert.deepEqual(Object.keys(errors).sort(), ['consent', 'email', 'graduationYear']);

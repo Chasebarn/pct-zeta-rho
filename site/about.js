@@ -29,7 +29,9 @@ if (serviceGallery) {
   }
 
   function showAward() {
-    if (location.hash === '#awards' && awardIndex >= 0) select(awardIndex, false);
+    const target = location.hash === '#awards' ? awardIndex :
+      projects.findIndex(project => '#' + project.querySelector('.service-caption').id === location.hash);
+    if (target !== -1) select(target, false);
   }
 
   buttons.forEach((button, index) => {
@@ -152,7 +154,12 @@ if (honorFeature) {
     buttons[selected].focus({ preventScroll: true });
   });
 
-  select(selected);
+  const linkedStory = () => stories.findIndex(story => '#' + story.id === location.hash);
+  select(Math.max(0, linkedStory()));
+  window.addEventListener('hashchange', () => {
+    const position = linkedStory();
+    if (position !== -1) select(position);
+  });
   setOrientation();
   compact.addEventListener('change', setOrientation);
   honorFeature.dataset.enhanced = '';

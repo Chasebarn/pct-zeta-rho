@@ -40,16 +40,22 @@ home_main = re.search(r'<main id="main">(.*?)</main>', original, re.S)[1]
 home_js = re.search(r"<script>(.*?)</script>", original, re.S)[1]
 footer = (ROOT / "site/footer.html").read_text()
 interest_panel = (ROOT / "site/interest-panel.html").read_text()
-email = json.loads((ROOT / "site/chapter.json").read_text())["recruitment_email"]
+chapter = json.loads((ROOT / "site/chapter.json").read_text())
+email = chapter["recruitment_email"]
+season = os.environ.get("RUSH_SEASON") or chapter["default_season"]
+season_year = re.search(r"(?:^|-)(20[0-9]{2}|2100)$", season)
+interest_panel = interest_panel.replace("{{graduation_floor}}", season_year[1] if season_year else "2000")
 if not re.fullmatch(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[a-zA-Z]{2,}", email):
     raise ValueError("Invalid recruitment email in site/chapter.json")
 
 
+origin = os.environ.get("SITE_URL", "").strip().rstrip("/") or "https://pct-zeta-rho.vercel.app"
 titles = {
     "home": ("Phi Chi Theta at USF · Zeta Rho", "Zeta Rho is USF’s professional business fraternity. Explore the chapter, member outcomes, and the Rush process."),
     "rush": ("Rush Phi Chi Theta at USF", "Meet Phi Chi Theta, a professional business fraternity at USF. Explore all six Rush events, check eligibility and sign up for the next schedule."),
     "interest": ("Rush Interest Form · Phi Chi Theta at USF", "Leave your details to hear from Zeta Rho about the next round of recruitment at USF."),
     "about": ("About Zeta Rho · Phi Chi Theta at USF", "Explore Zeta Rho’s history, service in Tampa Bay, Fall Summit, Muma 25 Under 25 honorees, and chapter leadership."),
+    "404": ("Page not found · Phi Chi Theta at USF", "Return to the Zeta Rho chapter homepage or find information about Rush."),
     "privacy": ("Interest Form Privacy · Phi Chi Theta at USF", "How Phi Chi Theta Zeta Rho uses and stores details submitted through its Rush interest form."),
 }
 routes = {"home": "/", "interest": "/rush/interest"}
@@ -82,10 +88,11 @@ def render(key, body, scripts=""):
     body = body.replace("{{interest_panel}}", interest_panel)
     body = body.replace("{{recruitment_email}}", escape(email, quote=True))
     path = routes.get(key, "/" + key)
-    origin = os.environ.get("SITE_URL", "").strip().rstrip("/") or "https://pct-zeta-rho.vercel.app"
-    canonical = f'<link rel="canonical" href="{escape(origin + path, quote=True)}">' if origin else ""
-    if origin:
+    if key == "404":
+        canonical = '<meta name="robots" content="noindex">'
+    else:
         public_url = escape(origin + path, quote=True)
+        canonical = f'<link rel="canonical" href="{public_url}">'
         if key in ("rush", "interest"):
             image = "rush-chapter.jpg"
             image_alt = "Five Zeta Rho members together at a Phi Chi Theta event"
@@ -128,12 +135,10 @@ def render(key, body, scripts=""):
     page_file.write_text(source)
 
 render("home", home_main, f"<script>{home_js}</script>")
-for key in ("rush", "interest", "about", "privacy"):
+for key in ("rush", "interest", "about", "privacy", "404"):
     render(key, (ROOT / "site/pages" / (key + ".html")).read_text())
-(OUTPUT / "404.html").write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found · Phi Chi Theta</title><link rel="icon" type="image/png" href="/assets/pct-tab.png?v=3" sizes="64x64"><body style="margin:0;padding:12vh 8vw;background:#f8f6ef;color:#241733;font:20px/1.6 Georgia,serif"><h1>Page not found.</h1><p>Explore Phi Chi Theta at USF from the homepage.</p><a href="/">Return home</a></body></html>''')
-(OUTPUT / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /api/\n")
-if os.environ.get("SITE_URL"):
-    from xml.sax.saxutils import escape as xml_escape
-    urls = "".join(f"<url><loc>{xml_escape(os.environ['SITE_URL'].rstrip('/') + routes.get(key, '/' + key))}</loc></url>" for key in titles)
-    (OUTPUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>')
+
+(OUTPUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {origin}/sitemap.xml\n")
+urls = "".join(f"<url><loc>{escape(origin + routes.get(key, '/' + key))}</loc></url>" for key in titles if key != "404")
+(OUTPUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>')
 print("Built Home, Rush, Rush interest form, About, Privacy, and 404 in dist/")

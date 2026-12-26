@@ -47,7 +47,7 @@ The chapter’s LinkedIn profile mentions a 3.0 GPA. The Rush FAQ does not speci
 ## Each semester
 
 1. Have recruitment check eligibility, the contact email and the six-event description. Publish dates only when approved.
-2. Set the new `RUSH_SEASON` once in Vercel and redeploy. A returning student can sign up once per season. Renaming a season mid-cycle splits the contact list.
+2. Set the new `RUSH_SEASON` in Vercel using the term and year (for example, `spring-2027`) and redeploy. The year sets the earliest optional graduation year on the form. A returning student can sign up once per season. Renaming a season mid-cycle splits the contact list.
 3. Have the board check current officers and confirm the reporting period for placement and GPA figures.
 4. Test the phone menu, Rush details, form, map and footer. Check the live database health after publishing.
 

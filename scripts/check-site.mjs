@@ -28,7 +28,7 @@ class Document(HTMLParser):
 documents={}
 for path in root.rglob('*.html'):
     route=path.relative_to(root)
-    if path.stem=='404' or route.parts[0]=='assets':continue
+    if route.parts[0]=='assets':continue
     doc=Document();doc.feed(path.read_text());documents[route]=doc
     content=path.read_text()
     assert '{{recruitment_email}}' not in content,f'{path}: unresolved contact'
@@ -37,6 +37,10 @@ for path in root.rglob('*.html'):
     footer.feed(content.split('<footer ',1)[1].split('</footer>',1)[0])
     footer_links=[link for link in footer.refs if not link.startswith('/assets/')]
     assert footer_links==['/', '/about', '/rush', 'https://www.instagram.com/pctusf/', 'https://www.linkedin.com/company/usfphichitheta/', '/privacy'], f'{path}: unexpected footer links {footer_links}'
+    if str(route)=='404.html':
+        assert 'name="robots" content="noindex"' in content
+    if str(route)=='rush/interest.html':
+        assert '{{graduation_floor}}' not in content
     if str(route)=='rush.html':
         assert content.count("Fall 2026") == content.count("Fall 2026 archive") == 1, 'Mark the previous Rush cycle as past'
         assert 'src="/rush.js"' in content and 'mailto:' in content
@@ -44,6 +48,7 @@ for path in root.rglob('*.html'):
         invitation = content.split('<section class="rush-next ', 1)[1].split('</section>', 1)[0]
         assert 'href="#interest"' in hero and 'id="interest"' in invitation, 'The hero should scroll to the invitation'
         assert doc.refs.count('/rush/interest') == 1 and 'href="/rush/interest"' in invitation
+        assert not any(mark in invitation for mark in ('ΦΧΘ', 'PCT', 'rush-mark')), 'Keep the Rush invitation clear of lettering'
         assert 'Join the interest list</a>' in invitation, 'Keep the signup action visible'
         contact = content.split('<aside class="rush-contact"', 1)[1].split('</aside>', 1)[0]
         assert 'rush-contact' not in invitation and 'mailto:' in contact and 'data-share ' in contact
@@ -73,6 +78,10 @@ for path in root.rglob('*.html'):
     assert len(doc.ids)==len(set(doc.ids)), f'{path}: duplicate IDs'
     assert all('alt' in image for image in doc.images), f'{path}: image missing alt'
     assert 'http://s"' not in path.read_text() and 'http://d"' not in path.read_text(),f'{path}: placeholder link'
+from xml.etree import ElementTree
+listed={urlsplit(loc.text).path for loc in ElementTree.parse(root/'sitemap.xml').iterfind('.//{*}loc')}
+assert listed=={'/', '/about', '/rush', '/rush/interest', '/privacy'}, 'Check public sitemap'
+assert 'Sitemap: ' in (root/'robots.txt').read_text()
 for key,doc in documents.items():
     for href in doc.refs:
         url=urlsplit(href)

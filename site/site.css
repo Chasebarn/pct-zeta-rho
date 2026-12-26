@@ -26,6 +26,7 @@ body:is(.about-page, .rush-page) .v2hd.is-over-hero { background: transparent; b
 .page-hero.on-dark h1{color:var(--paper)}
 .page-hero.on-dark p{color:rgba(250,248,243,.8)}
 .page-hero.on-dark .button-secondary{color:var(--paper)}
+.missing-page{min-height:58svh;display:grid;align-items:center}
 .page-hero-photo{margin:0;overflow:hidden;aspect-ratio:1.1;background:var(--paper-deep)}
 .page-hero-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .page-hero-photo figcaption{font-size:.78rem}
@@ -61,16 +62,18 @@ body:is(.about-page, .rush-page) .v2hd.is-over-hero { background: transparent; b
 .form-field{display:flex;flex-direction:column;gap:.4rem;min-width:0}
 .form-field label{font-size:.875rem;font-weight:600}
 .field-optional{font-weight:400;color:var(--ink-mute)}
-.form-field input{font:400 1rem/1.5 var(--font-text);width:100%;min-height:49px;border:1px solid #b9b0bb;background:var(--paper);padding:.65rem .8rem;border-radius:0;color:var(--ink)}
+.form-field input{font:400 1rem/1.5 var(--font-text);width:100%;min-height:49px;border:1px solid #8e828f;background:var(--paper);padding:.65rem .8rem;border-radius:0;color:var(--ink)}
 .form-field input:focus{outline:2px solid var(--purple);outline-offset:2px}
 .form-field input[aria-invalid="true"]{border-color:#973839}
 .form-consent{grid-column:1/-1;display:flex;gap:.75rem;font-size:.875rem;line-height:1.6;align-items:flex-start;margin-block:.25rem}
 .form-consent input{flex:none;width:18px;height:18px;accent-color:var(--purple);margin-top:3px}
 .form-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-.interest-form .button{justify-self:start}
+.interest-form .button{grid-column:1/-1;justify-self:start}
 .interest-form [data-form-status]{grid-column:1/-1;margin:0;font-size:.95rem}
 .interest-form [data-form-status]:empty{display:none}
 .interest-form [data-form-status][data-state="error"]{color:#8c2e37}
+.interest-form .form-contact{grid-column:1/-1;justify-self:start}
+.interest-form [data-form-status]:not([data-state="error"])+.form-contact{display:none}
 .form-privacy{grid-column:1/-1;font-size:.78rem!important}
 .profile-list,.award-list{list-style:none;margin:0;padding:0}
 .profile-list>li,.award-list>li{padding:1.1rem 0;border-top:1px solid var(--line)}
@@ -111,7 +114,7 @@ body:is(.about-page, .rush-page) .v2hd.is-over-hero { background: transparent; b
 .profile-list dd{margin:0;color:var(--ink-soft);font-size:1rem;line-height:1.7}
 .about-hero .text-link{display:inline-flex;margin-top:1rem}
 .wrap{padding-inline:0}
-@media(max-width:749px){.interest-form .button{grid-column:1/-1;justify-self:stretch}}
+@media(max-width:749px){.interest-form .button{justify-self:stretch}}
 .field-error{font-size:.82rem!important;color:#8c2e37;margin:.2rem 0 0!important}
 .page-hero .page-intro+p{margin-top:1rem}
 /* Chapter leadership */

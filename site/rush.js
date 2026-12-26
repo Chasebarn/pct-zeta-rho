@@ -53,8 +53,16 @@ function showEvent(index) {
   });
 }
 
-const initialEvent = scenes.findIndex(scene => '#' + scene.id === location.hash);
-showEvent(initialEvent < 0 ? 0 : initialEvent);
+function followFragment(items, show) {
+  const target = () => items.findIndex(item => '#' + item.id === location.hash);
+  show(Math.max(0, target()));
+  window.addEventListener('hashchange', () => {
+    const next = target();
+    if (next !== -1) show(next);
+  });
+}
+
+followFragment(scenes, showEvent);
 events.classList.add('interactive');
 
 // Allocate the tallest caption once per layout, including after web fonts load.
@@ -75,7 +83,7 @@ if ('ResizeObserver' in window) {
 }
 
 const topics = document.querySelector('.gain-topics');
-const stories = [...document.querySelectorAll('.gain-stories article')];
+const stories = [...document.querySelectorAll('.gain-story')];
 topics.setAttribute('role', 'tablist');
 const tabs = stories.map((story, i) => {
   const heading = story.querySelector('h3');
@@ -101,7 +109,7 @@ function showStory(index) {
   });
 }
 
-showStory(0);
+followFragment(stories, showStory);
 topics.hidden = false;
 
 // Use the same interaction for keyboards and swipes. Let vertical gestures scroll normally.
@@ -149,5 +157,4 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   }, { threshold: .12 });
   arrival.observe(photos);
   arrival.observe(topics);
-  arrival.observe(document.querySelector('.rush-next'));
 }

@@ -4,11 +4,12 @@
     <div class="form-field"><label for="interest-name">Full name</label><input id="interest-name" name="name" autocomplete="name" minlength="2" maxlength="120" required></div>
     <div class="form-field"><label for="interest-email">Email address</label><input id="interest-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
     <div class="form-field"><label for="interest-major">Major or minor <span class="field-optional">(optional)</span></label><input id="interest-major" name="major" autocomplete="off" maxlength="120"></div>
-    <div class="form-field"><label for="interest-graduation">Graduation year <span class="field-optional">(optional)</span></label><input id="interest-graduation" name="graduationYear" inputmode="numeric" type="number" min="2026" max="2100" step="1"></div>
+    <div class="form-field"><label for="interest-graduation">Graduation year <span class="field-optional">(optional)</span></label><input id="interest-graduation" name="graduationYear" inputmode="numeric" type="number" min="{{graduation_floor}}" max="2100" step="1"></div>
     <div class="form-honeypot" aria-hidden="true"><label for="interest-website">Website</label><input id="interest-website" name="website" tabindex="-1" autocomplete="off"></div>
     <label class="form-consent"><input id="interest-consent" name="consent" type="checkbox" value="true" required><span>I agree to be contacted by Phi Chi Theta at USF about recruitment.</span></label>
     <button class="button" type="submit">Join the interest list</button>
     <p data-form-status role="status" aria-live="polite"></p>
+    <a class="text-link form-contact" href="mailto:{{recruitment_email}}">Email the recruitment team</a>
   </form>
   <noscript>
     <style>.interest-form[data-interest]{display:none}</style>

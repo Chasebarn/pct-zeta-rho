@@ -3,9 +3,11 @@ import {readFile} from 'node:fs/promises';
 
 const verification = spawnSync('python3', ['-c', String.raw`
 from html.parser import HTMLParser
+import json, re
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 root=Path('dist')
+figures=json.loads(Path('site/figures.json').read_text())
 class Document(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -32,6 +34,12 @@ for path in root.rglob('*.html'):
     doc=Document();doc.feed(path.read_text());documents[route]=doc
     content=path.read_text()
     assert '{{recruitment_email}}' not in content,f'{path}: unresolved contact'
+    assert '{{figure.' not in content, f'{path}: unresolved chapter figure'
+    assert 'ZETA RHO' not in content and 'PHI CHI THETA' not in content, f'{path}: check chapter typography'
+    assert content.count('class="chapter-monogram"') == 1, f'{path}: missing footer lettering'
+    if str(route)=='about.html':
+        recipients=content.split('<dl class="honor-years">',1)[1].split('</dl>',1)[0]
+        assert recipients.count('<a href=')==figures['honorees'], 'Match the 25 Under 25 total to the full list'
     assert content.count('<footer ')==1, f'{path}: expected one shared footer'
     footer=Document()
     footer.feed(content.split('<footer ',1)[1].split('</footer>',1)[0])
@@ -42,7 +50,10 @@ for path in root.rglob('*.html'):
     if str(route)=='rush/interest.html':
         assert '{{graduation_floor}}' not in content
     if str(route)=='rush.html':
-        assert content.count("Fall 2026") == content.count("Fall 2026 archive") == 1, 'Mark the previous Rush cycle as past'
+        term=content.split('id="event-title">', 1)[1].split('<p>',1)[1].split('</p>',1)[0]
+        match=re.fullmatch(r'(Spring|Fall) (20[0-9]{2})( archive)?',term)
+        assert match, 'Label the Rush schedule with its term and year'
+        assert term!='Fall 2026', 'Keep the previous Rush cycle marked as an archive'
         assert 'src="/rush.js"' in content and 'mailto:' in content
         hero = content.split('</section>', 1)[0]
         invitation = content.split('<section class="rush-next ', 1)[1].split('</section>', 1)[0]
@@ -57,14 +68,18 @@ for path in root.rglob('*.html'):
         guide = content.split('<div class="event-list">')[1].split('</section>')[0]
         assert guide.count('<article ') == guide.count('class="event-detail"') == len(events)
         from datetime import date
-        for name, day, scene in zip(events, (1, 3, 8, 10, 15, None), guide.split('<article ')[1:]):
+        previous=None
+        for name, scene in zip(events, guide.split('<article ')[1:]):
             assert f'>{name}<' in scene, f'Unexpected or missing event {name}'
-            if day:
-                stamp = date(2026, 9, day).isoformat()
-                assert f'<time datetime="{stamp}">Sep {day}</time>' in scene, f'Check date for {name}'
-                assert 'BSN 225' in scene and '7 PM' in scene
-            else:
-                assert '<time' not in scene and 'BSN 225' not in scene, 'Final event has no public time or location'
+            if name=='Invite Only':
+                assert '<time' not in scene and '<small>' not in scene, 'Keep the final event private'
+                continue
+            stamp=date.fromisoformat(scene.split('<time datetime="',1)[1].split('"',1)[0])
+            assert stamp.year==int(match[2]) and (stamp.month<7)==(match[1]=='Spring'), f'Wrong term for {name}'
+            assert previous is None or stamp>=previous, f'Check date order at {name}'
+            assert f'>{stamp.strftime("%b")} {stamp.day}</time>' in scene, f'Check visible date for {name}'
+            assert '<small>' in scene and scene.count('·')>=2, f'Check time, place and attire for {name}'
+            previous=stamp
         assert content.count('data-count>') == 3, 'Keep all three pillars visible'
         assert content.count('<strong>During Rush</strong>') == content.count('<strong>As a member</strong>') == 3
         assert all(f'<h3>{name}</h3>' in content for name in ('Connections', 'Leadership', 'Community'))

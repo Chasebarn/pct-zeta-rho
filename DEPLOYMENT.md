@@ -6,11 +6,15 @@
 | --- | --- | --- |
 | GitHub | Source and release history | Chapter organization with two officers as owners |
 | Vercel | Live pages, signup API and deployment settings | Chapter-controlled project with a designated maintainer |
-| Neon | Recruitment contact records | Chapter-controlled organization with limited access |
+| Neon | Recruitment contact records | IT chair with approved access to the chapter project |
 | Registrar | Domain, renewal and DNS | Officer responsible for renewals and recovery |
-| Recruitment inbox | Sending schedules and responding to corrections | VP of Recruitment and a named backup |
+| Recruitment inbox | Sending schedules and responding to corrections | IT chair and a named backup |
 
 Give each officer their own account. Record the office responsible for recovery and renewal in the chapter’s private records. Keep personal passwords, keys and student lists out of the repository.
+
+## Before starting the transfer
+
+The incoming IT chair can edit the source package immediately. It contains no student records or account access. The chapter owns a domain and still needs to designate its hosting and database accounts. Confirm the domain spelling, administrator and backup with the board. Use the existing domain once control is verified.
 
 ## Moving the existing site
 
@@ -34,7 +38,7 @@ If setting up from scratch, use a separate empty database. Put test values in ig
 
 ## Signups and email
 
-The form sends a request to `/api/interest`. Authorized recruitment staff can find the list in Neon Console → project → production branch → Tables → public → interest_signups. Filter by season and use only the necessary contact fields. Students consent to recruitment updates. Handle removal requests before sending. No automatic mailing or forwarding to an owner’s personal email is configured.
+The form sends a request to `/api/interest`. The authorized IT chair can find the list in Neon Console → project → production branch → Tables → public → interest_signups. Filter by season and use only the necessary contact fields. Students consent to recruitment updates. Handle removal requests before sending. No automatic mailing or forwarding to an owner’s personal email is configured.
 
 ## Release and recovery
 

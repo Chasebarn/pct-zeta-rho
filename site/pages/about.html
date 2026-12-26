@@ -58,7 +58,7 @@
                  srcset="/assets/chapter/zeta-rho-charter-2018-480.webp 480w, /assets/chapter/zeta-rho-charter-2018-800.webp 800w, /assets/chapter/zeta-rho-charter-2018-1100.webp 1100w"
                  sizes="(max-width: 760px) 84vw, (max-width: 1150px) 43vw, 492px" width="800" height="374" loading="lazy" decoding="async"
                  alt="Zeta Rho’s founding members pose with the chapter’s framed charter.">
-            <figcaption>Zeta Rho’s charter ceremony at USF, September 30, 2018. <cite><a href="https://online.anyflip.com/qaiq/vtls/mobile/index.html#p=31">The IRIS</a></cite></figcaption>
+            <figcaption>Zeta Rho’s charter ceremony at USF, September 30, 2018. <cite><a href="https://online.anyflip.com/qaiq/vtls/mobile/index.html">The IRIS, p. 31</a></cite></figcaption>
           </figure>
         </li>
         <li class="timeline-milestone">
@@ -66,7 +66,7 @@
           <div class="timeline-copy">
             <span class="timeline-date">Today</span>
             <h3>Still student-run</h3>
-            <p><strong>80+ active members</strong> and <strong>500+ alumni</strong>. Members organize career workshops, company visits and service projects across Tampa Bay.</p>
+            <p><strong>{{figure.active_members}}+ active members</strong> and <strong>{{figure.alumni}}+ alumni</strong>. Members organize career workshops, company visits and service projects across Tampa Bay.</p>
           </div>
           <figure class="timeline-media timeline-today">
             <img src="/assets/chapter/jabil-company-visit-720.webp" srcset="/assets/chapter/jabil-company-visit-480.webp 480w, /assets/chapter/jabil-company-visit-720.webp 720w" sizes="(max-width: 760px) 84vw, (max-width: 1150px) 43vw, 492px" width="720" height="480" loading="lazy" decoding="async" alt="Zeta Rho members line up in front of the Jabil building on a company visit.">
@@ -86,10 +86,10 @@
       <p class="service-lead">Members run campus fundraisers and volunteer with Feeding Tampa Bay and Habitat for Humanity. New-member classes lead their own service projects.</p>
       <p class="service-impact">
         <strong aria-hidden="true">
-          <span class="service-counter-space">$10,000+</span>
-          <span class="service-counter-face">$<span data-service-total>10,000</span>+</span>
+          <span class="service-counter-space">${{figure.local_fundraising_usd}}+</span>
+          <span class="service-counter-face">$<span data-service-total>{{figure.local_fundraising_usd}}</span>+</span>
         </strong>
-        <span class="v2-sr-only">More than $10,000 raised for local causes</span>
+        <span class="v2-sr-only">More than ${{figure.local_fundraising_usd}} raised for local causes</span>
         <span aria-hidden="true">Raised for local causes</span>
       </p>
     </header>
@@ -170,7 +170,7 @@
   <div class="wrap">
     <header class="honors-heading">
       <h2 class="section-heading" id="honorees-title">Zeta Rho honorees</h2>
-      <p><strong>15 members</strong> have earned the award.</p>
+      <p><strong>{{figure.honorees}} members</strong> have earned the award.</p>
     </header>
     <div class="honors-feature">
       <div class="honor-index" role="tablist" aria-label="Honoree profiles" hidden></div>
@@ -232,7 +232,7 @@
       </div>
     </div>
     <details class="honor-archive">
-      <summary><span>All 15 Zeta Rho honorees</span></summary>
+      <summary><span>All {{figure.honorees}} Zeta Rho honorees</span></summary>
       <dl class="honor-years">
         <div><dt>2026</dt><dd><a href="https://www.usf.edu/business/news/2026/04-02-humberto-campos-named-muma-25under25-award-honoree.aspx">Humberto Campos</a></dd></div>
         <div><dt>2025</dt><dd><a href="https://www.usf.edu/business/25-under-25/honorees-2025/de-jesus-claudia.aspx">Claudia De Jesus</a><a href="https://www.usf.edu/business/25-under-25/honorees-2025/torres-eric.aspx">Eric Torres</a><a href="https://www.usf.edu/business/25-under-25/honorees-2025/woolverton-amber.aspx">Amber Woolverton</a></dd></div>
@@ -253,7 +253,7 @@
       <nav aria-label="Leadership directory"><a href="#executive">Executive Board</a><a href="#cabinet">Cabinet</a><a href="#advisor">Advisor</a></nav>
     </header>
     <section class="directory-block" aria-labelledby="executive">
-      <h3 class="directory-title" id="executive">Executive Board</h3>
+      <h3 class="directory-title" id="executive">Previous executive board</h3>
       <ul class="chapter-roster" role="list">
           <li>
             <img src="/assets/leadership/sebastian-castro.webp" alt="" width="400" height="400" loading="lazy" decoding="async">
@@ -287,7 +287,7 @@
     </section>
 
     <section class="directory-block" aria-labelledby="cabinet">
-      <h3 class="directory-title" id="cabinet">Cabinet</h3>
+      <h3 class="directory-title" id="cabinet">Previous cabinet</h3>
       <ul class="chapter-roster" role="list">
           <li>
             <img src="/assets/leadership/mercedes-newland-cespedes.webp" alt="" width="400" height="400" loading="lazy" decoding="async">

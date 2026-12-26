@@ -3,6 +3,7 @@
 Order is fixed by the leading number in each filename."""
 import glob, os, re, sys
 from chapter_map import CHAPTERS, render_svg
+from figures import render_figures
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 parts = sorted(glob.glob(os.path.join(ROOT, 'parts', '*.html')))
@@ -17,7 +18,7 @@ for p in parts:
     stem = p[:-5]
     slug = os.path.basename(stem)
     names.append(slug)
-    h = read(p)
+    h = render_figures(read(p))
     if slug == '04-national':
         h = h.replace('<!-- PCT_CHAPTER_MAP -->', render_svg())
         h = h.replace('{{PCT_CHAPTER_COUNT}}', str(len(CHAPTERS)))

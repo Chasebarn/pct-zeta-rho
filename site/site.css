@@ -9,7 +9,6 @@ p{max-width:65ch}
 .v2hd-menu[open] .menu-bars{background:transparent}
 .v2hd-menu[open] .menu-bars::before{top:0;transform:rotate(45deg)}
 .v2hd-menu[open] .menu-bars::after{top:0;transform:rotate(-45deg)}
-.v2hd-sub{font-size:.64rem}
 body:not(.home-page) .v2hd{background:var(--paper)}
 body:is(.about-page, .rush-page) .v2hd.is-over-hero { background: transparent; border-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
@@ -107,7 +106,7 @@ body:is(.about-page, .rush-page) .v2hd.is-over-hero { background: transparent; b
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
 .section-heading h2{font:inherit;letter-spacing:inherit;margin:0 0 1rem;color:inherit}
 .section-heading p:not(.eyebrow){font:400 1rem/1.7 var(--font-text);letter-spacing:normal;max-width:32ch}
-.eyebrow{font:600 .73rem/1.5 var(--font-text)!important;text-transform:uppercase;letter-spacing:.12em;margin:0 0 .8rem!important;color:var(--gold-ink)!important}
+.eyebrow{font:500 .94rem/1.5 var(--font-text)!important;margin:0 0 .8rem!important;color:var(--gold-ink)!important}
 .link-group{display:flex;flex-wrap:wrap;gap:.7rem 1.4rem;margin-block:1.1rem}
 .profile-list>div{padding:1rem 0;border-top:1px solid var(--line)}
 .profile-list dt{font:400 1.65rem/1.15 var(--font-display);margin-bottom:.4rem}
@@ -328,65 +327,85 @@ main { container: chapter-content / inline-size; }
 }
 
 .chapter-footer {
-  padding-block: clamp(2.4rem,4.8vw,4.8rem) max(1.2rem,env(safe-area-inset-bottom));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(3.4rem, 5.4vw, 5.8rem) max(1.25rem, env(safe-area-inset-bottom));
   background: #1b1128;
   color: var(--paper);
 }
+.chapter-monogram {
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto calc(50% + min(1.5vw, 2.2rem));
+  transform: translate(-50%, -50%);
+  width: min(calc(92vw - 34rem), 39vw, 32rem);
+  color: #d6b86a3b;
+  pointer-events: none;
+}
+.chapter-monogram path { vector-effect: non-scaling-stroke; }
 .chapter-footer-inner {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: clamp(1.45rem,3.25vw,3rem) clamp(2.25rem,8vw,8rem);
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "identity pages" "identity social" "location privacy";
   align-items: center;
+  column-gap: 1.5rem;
 }
 .chapter-signature {
+  grid-area: identity;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font: 400 clamp(2rem,3.4vw,3.4rem)/1 var(--font-display);
+  gap: clamp(.85rem, 1.5vw, 1.35rem);
+  font: 400 clamp(2.45rem, 4vw, 3.65rem)/1 var(--font-display);
+  letter-spacing: -.02em;
 }
-.chapter-signature img { width: auto; height: 1.65em; }
+.chapter-signature img { width: auto; height: 1.6em; }
 .chapter-signature small {
   display: block;
-  margin-top: .55rem;
+  margin-top: .35rem;
   color: var(--gold-soft);
-  font: 600 .7rem/1.35 var(--font-text);
-  text-transform: uppercase;
-  letter-spacing: .15em;
+  font: italic 400 clamp(1.28rem, 2vw, 1.65rem)/1.15 var(--font-display);
+  letter-spacing: normal;
 }
-.chapter-footer nav { display: flex; flex-wrap: wrap; column-gap: clamp(1.1rem,2.6vw,2.65rem); }
+.chapter-footer nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .chapter-footer a {
   display: inline-flex;
   align-items: center;
+  gap: .55rem;
   min-height: 44px;
-  color: inherit;
   text-decoration: none;
-  transition: color .2s ease;
+  transition: color .18s ease;
 }
-.footer-pages { font-size: 1.03rem; font-weight: 500; }
-.footer-social { color: #e2dbe8; font-size: .97rem; }
-.chapter-footer a:is(:hover,:focus-visible) { color: var(--gold-soft); text-decoration: underline; text-underline-offset: .32em; }
-.footer-base {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .7rem;
-  border-top: 1px solid #ffffff26;
-  padding-top: .9rem;
-  color: #c7bbd3;
-  font-size: .86rem;
+.footer-pages {
+  grid-area: pages;
+  gap: 0 clamp(1.65rem, 2.75vw, 2.7rem);
+  font: 400 clamp(1.65rem, 2.2vw, 2.12rem)/1.1 var(--font-display);
 }
-@media (max-width: 58rem) {
-  .chapter-footer-inner { grid-template-columns: 1fr auto; row-gap: .18rem; }
-  .chapter-signature { grid-row: span 2; }
-  .chapter-footer nav { justify-content: flex-end; gap: 1.6rem; }
-  .footer-base { margin-top: 1.6rem; }
+.footer-social { grid-area: social; gap: 0 1.8rem; margin-top: .35rem; color: #f1ebf5; font-size: .96rem; }
+.footer-social svg { color: var(--gold-soft); flex: none; }
+.footer-location, .footer-privacy {
+  color: #cec3d9;
+  font-size: .88rem;
+  margin: clamp(1.65rem, 3.5vw, 3.65rem) 0 0;
 }
-@media (max-width: 38rem) {
-  .chapter-footer-inner { grid-template-columns: 1fr; justify-items: center; }
-  .chapter-signature { margin-bottom: 1.1rem; }
+.footer-location { grid-area: location; }
+.footer-location span { white-space: nowrap; }
+.footer-privacy { grid-area: privacy; justify-self: end; }
+.chapter-footer a:is(:hover,:focus-visible) { color: var(--gold-soft); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+@media (max-width: 49rem) {
+  .chapter-footer { padding-block: 2.95rem max(1rem,env(safe-area-inset-bottom)); }
+  .chapter-footer-inner {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "identity" "pages" "social" "location" "privacy";
+    justify-items: center;
+  }
+  .chapter-monogram { width: min(96vw, 24rem); inset: 5.1rem auto auto 50%; color: #d6b86a32; }
+  .chapter-signature { font-size: 2.6rem; margin-bottom: 2.1rem; }
   .chapter-footer nav { justify-content: center; }
-  .footer-base { margin-top: 1.1rem; padding-top: 1.25rem; flex-direction: column; gap: .15rem; width: 100%; text-align: center; }
+  .footer-pages { column-gap: 2rem; }
+  .footer-social { margin-top: .2rem; font-size: .94rem; }
+  .footer-location { text-align: center; margin-top: 1.5rem; font-size: .82rem; text-wrap: balance; }
+  .footer-privacy { justify-self: center; margin-top: 0; font-size: .82rem; }
 }
 
 /* Framed chapter photography on About and Rush. */

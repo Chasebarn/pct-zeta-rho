@@ -11,6 +11,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "dist"
+sys.path.insert(0, str(ROOT / "v2"))
+from figures import render_figures
+
 subprocess.run([sys.executable, str(ROOT / "v2/build.py")], check=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 if OUTPUT.exists():
     shutil.rmtree(OUTPUT)
@@ -77,7 +80,7 @@ def header(active):
         header_class += " is-hero-nav"
     return f'''<header class="{header_class}">
       <div class="v2wrap v2hd-row">
-        <a class="v2hd-brand" href="/"><img class="v2hd-crest" src="/assets/crest.png" alt="" width="337" height="445"><span class="v2hd-lock"><span class="v2hd-name">Phi Chi Theta</span><span class="v2hd-sub">Zeta Rho · USF</span></span></a>
+        <a class="v2hd-brand" href="/"><img class="v2hd-crest" src="/assets/crest.png" alt="" width="337" height="445"><span class="v2hd-lock"><span class="v2hd-name">Phi Chi Theta</span><span class="v2hd-sub">Zeta Rho at USF</span></span></a>
         <nav class="v2hd-nav" aria-label="Primary"><ul class="v2hd-list">{links}</ul></nav>
         <details class="v2hd-menu"><summary><span class="v2-sr-only">Navigation menu</span><span class="menu-bars" aria-hidden="true"></span></summary><nav class="v2hd-mobile" aria-label="Mobile navigation">{mobile}</nav></details>
       </div>
@@ -85,7 +88,7 @@ def header(active):
 
 def render(key, body, scripts=""):
     title, description = titles[key]
-    body = body.replace("{{interest_panel}}", interest_panel)
+    body = render_figures(body.replace("{{interest_panel}}", interest_panel))
     body = body.replace("{{recruitment_email}}", escape(email, quote=True))
     path = routes.get(key, "/" + key)
     if key == "404":

@@ -1,6 +1,6 @@
 # Phi Chi Theta at USF
 
-The [chapter website](https://pct-zeta-rho.vercel.app/) runs on Vercel. The [Rush form](https://pct-zeta-rho.vercel.app/rush/interest) saves contact details in Neon. The recruitment team sends email separately.
+The [chapter website](https://pct-zeta-rho.vercel.app/) runs on Vercel. The [Rush form](https://pct-zeta-rho.vercel.app/rush/interest) saves contact details in Neon. The IT chair manages the interest list and emails students when the schedule is approved.
 
 ## Start here
 
@@ -23,7 +23,8 @@ Open [the local site](http://127.0.0.1:8770/). Restart after editing the source 
 | Social accounts and footer | `site/footer.html` |
 | Main navigation and search previews | `scripts/build_site.py` |
 | Home page | `v2/parts/01-hero` through `07-act`, including the associated styles and scripts |
-| Employer logos and member statistics | `v2/parts/03-place.html` and `assets/logos/` |
+| Repeated numbers, including the animated counters and the two GPA values | `site/figures.json` |
+| Employer logos and statistic labels | `v2/parts/03-place.html` and `assets/logos/` |
 | National chapter map | `assets/map/chapters.json` and `v2/chapter_map.py` |
 | Officers, service, awards and history | `site/pages/about.html`, `site/about.css` and the About scripts |
 | Rush eligibility, benefits and call to action | `site/pages/rush.html`, `site/rush.css`, `site/rush.js` |
@@ -31,6 +32,10 @@ Open [the local site](http://127.0.0.1:8770/). Restart after editing the source 
 | Signup processing and tables | `api/interest.js` and `database/001-interest-signups.sql` |
 
 The build writes the public pages to `dist/`. It regenerates `v2/index.html` and `v2/site-frame.css` as intermediate files. Edit the sources in the table. The original repository also contains older GitHub Pages files at the root and a separate Pages publishing workflow. Those files have no role in the Vercel build.
+
+## Updating the public figures
+
+Edit the numbers in `site/figures.json` once. Enter digits without currency signs, commas, percent signs or plus signs. The build formats them consistently across Home, About and Rush. Keep chapter GPA (member average) separate from membership GPA (eligibility). When adding an honoree, also add a linked name under the correct year in `site/pages/about.html`. The site check compares the total to the number of names.
 
 ## Checking Rush copy
 
@@ -42,13 +47,13 @@ The build writes the public pages to `dist/`. It regenerates `v2/index.html` and
 | Attire and conflicts | [Rush tips](https://sites.google.com/view/pctusf/rush/tips) gives both dress codes and asks students to report conflicts. Confirm dates and event-specific attire against the [newest schedule](https://sites.google.com/view/pctusf/rush/overview) before posting. |
 | Examples | [Chapter programs](https://sites.google.com/view/pctusf/about_1/zeta-rho-chapter), [service results](https://sites.google.com/view/pct-zeta-rho/philanthropy), [chapter awards](https://sites.google.com/view/pctusf/about_1/chapter-awards) and the [chapter’s 2025 Fall Summit post](https://www.linkedin.com/company/usfphichitheta/) support the examples. The fundraising total covers the whole chapter. |
 
-The chapter’s LinkedIn profile mentions a 3.0 GPA. The Rush FAQ does not specify when it applies. Check with recruitment before listing a cutoff, fees or mandatory attendance.
+The chapter confirmed that the 3.0 GPA requirement applies only to membership. Leave fees and mandatory attendance off the public page until recruitment confirms them.
 
 ## Each semester
 
-1. Have recruitment check eligibility, the contact email and the six-event description. Publish dates only when approved.
+1. Have recruitment check eligibility, the contact email and the six-event description. Publish dates only when approved. Replace the archive label and update the dates, times, locations and attire in `site/pages/rush.html`. Keep the last event private.
 2. Set the new `RUSH_SEASON` in Vercel using the term and year (for example, `spring-2027`) and redeploy. The year sets the earliest optional graduation year on the form. A returning student can sign up once per season. Renaming a season mid-cycle splits the contact list.
-3. Have the board check current officers and confirm the reporting period for placement and GPA figures.
+3. Replace the previous board and cabinet in `site/pages/about.html` and update their portraits in `assets/leadership/`. Use the approved term in both directory headings. Confirm the reporting period for placement and GPA figures.
 4. Test the phone menu, Rush details, form, map and footer. Check the live database health after publishing.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for ownership changes, database access and release steps.

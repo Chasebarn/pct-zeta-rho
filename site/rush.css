@@ -429,7 +429,7 @@
 }
 
 .chapter-seal { width: 7rem; position: relative; margin-bottom: 1rem; }
-.chapter-seal svg { display: block; width: 100%; font: 600 11.5px var(--font-text); letter-spacing: 2.4px; }
+.chapter-seal svg { display: block; width: 100%; font: 400 20px var(--font-display); }
 .chapter-seal img { position: absolute; width: 41%; height: auto; inset: 0; margin: auto; }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.rush-next:target) { scroll-behavior: smooth; }
